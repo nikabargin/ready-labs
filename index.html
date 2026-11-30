@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('incubator-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (e) {}
+  </script>
+  <meta
+    name="description"
+    content="Ready Labs — сеть авторских лабораторий, где собирают сложные цифровые и физические продукты: 0→1 MVP, прикладной ИИ, нестандартный веб, игры и R&D. Без прослоек, с Тройным замком авторства и 100% передачей кода и IP."
+  >
+  <title>Ready Labs — Сеть авторских лабораторий · 0→1, AI, веб и физические спецпроекты</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141412'/%3E%3Crect x='5' y='5' width='8' height='8' fill='%23E63B1F'/%3E%3Cpath d='M16 11h11v3H16zm0 7h11v3H16zM5 18h8v9H5z' fill='%23F4F2EB'/%3E%3C/svg%3E"
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@500;600;700;800&display=swap"
+  >
+  <link rel="stylesheet" href="./landing.css">
+  <script defer src="./data/projects-public-data.js"></script>
+  <script defer src="./landing.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#hero-title">Перейти к основному содержанию</a>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Ready Labs — наверх страницы">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-name">Ready Labs</span>
+          <span class="brand-sub mono">СЕТЬ ЛАБОРАТОРИЙ</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Разделы лендинга">
+        <ul>
+          <li><a href="#labs">Лаборатории</a></li>
+          <li><a href="#services">Что делаем</a></li>
+          <li><a href="#formats">Форматы</a></li>
+          <li><a href="#process">Процесс</a></li>
+          <li><a href="#showcase">Витрина</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          title="Переключить светлую и тёмную тему"
+        >
+          <span class="theme-option theme-option--to-dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="visually-hidden">Включить тёмную тему</span>
+          </span>
+          <span class="theme-option theme-option--to-light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="visually-hidden">Включить светлую тему</span>
+          </span>
+        </button>
+
+        <a class="btn btn--ghost btn--admin" href="./lab.html" aria-label="Админка лабораторий">
+          <span class="btn-admin-full">Админка лабораторий</span>
+          <span class="btn-admin-short">Админка</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn btn--primary btn--header-cta"
+          command="show-modal"
+          commandfor="brief-dialog"
+          data-open-brief
+        >
+          Обсудить проект
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          aria-label="Открыть меню разделов"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Мобильное меню" hidden>
+      <div class="container mobile-nav-inner">
+        <ul>
+          <li><a href="#concept">Концепция сети</a></li>
+          <li><a href="#labs">Лаборатории</a></li>
+          <li><a href="#services">Что делаем</a></li>
+          <li><a href="#formats">Форматы</a></li>
+          <li><a href="#process">Процесс</a></li>
+          <li><a href="#showcase">Живой срез</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <div class="mobile-nav-actions">
+          <a class="btn btn--outline" href="./lab.html">Админка лабораторий →</a>
+          <button
+            type="button"
+            class="btn btn--primary"
+            command="show-modal"
+            commandfor="brief-dialog"
+            data-open-brief
+          >
+            Обсудить проект
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-status-row">
+          <div class="live-status-pill mono" id="hero-status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hero-status-text">Сеть активна · LAB #01 кипит сейчас · Тройной замок BTC #977917</span>
+          </div>
+          <span class="hero-eyebrow mono">EST. 2026 // СЕТЬ АВТОРСКИХ ЛАБОРАТОРИЙ</span>
+        </div>
+
+        <div class="hero-wordmark-block">
+          <h1 class="hero-title" id="hero-title" tabindex="-1">Ready Labs</h1>
+          <div class="hero-title-rule" aria-hidden="true">
+            <span class="hero-title-rule-bar"></span>
+            <span class="hero-title-rule-tag mono">0→1 // AI // WEB // HARDWARE &amp; CRAFT</span>
+          </div>
+        </div>
+
+        <div class="hero-split">
+          <div class="hero-copy">
+            <p class="hero-subtitle">
+              Сеть авторских лабораторий, где собирают сложные цифровые и физические продукты.
+              Без аккаунт-менеджеров, шаблонов и пластикового маркетинга.
+            </p>
+            <p class="hero-lead">
+              От 0→1 MVP и прикладного ИИ до дерзких интерактивов, игр и гибридных спецпроектов.
+              Вы работаете напрямую с билдерами, которые ставят под проектом своё имя — и забираете 100% кода и прав.
+            </p>
+            <div class="hero-cta-row">
+              <button
+                type="button"
+                class="btn btn--primary btn--lg"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+              >
+                Обсудить проект
+                <span aria-hidden="true">→</span>
+              </button>
+              <a class="btn btn--outline btn--lg" href="#labs">
+                Смотреть лаборатории
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="hero-pulse-card" aria-label="Живой пульс сети Ready Labs">
+            <div class="pulse-card-head">
+              <span class="mono pulse-card-label">
+                <span class="pulse-dot pulse-dot--sm" aria-hidden="true"></span>
+                ПУЛЬС СЕТИ · LIVE
+              </span>
+              <a class="mono pulse-card-link" href="./lab.html#lab">LAB #01 ↗</a>
+            </div>
+            <ul class="pulse-feed" id="hero-pulse-feed" role="list">
+              <li class="pulse-feed-item">
+                <span class="pulse-feed-tag mono">Тройной замок</span>
+                <p>Снимок сети подтверждён в Bitcoin-блоке #977917 (SSH ed25519 + RFC 3161 FreeTSA).</p>
+              </li>
+              <li class="pulse-feed-item">
+                <span class="pulse-feed-tag mono">Разгон</span>
+                <p>Приоритет #1 в активной сборке: Генератор игр на основе поставленной задачи.</p>
+              </li>
+              <li class="pulse-feed-item">
+                <span class="pulse-feed-tag mono">Сеть</span>
+                <p>LAB #01 (@nikabargin) в прямом эфире; ещё 5 узлов (Костя, Даня, Вася, Оля, Катя) готовятся к выходу.</p>
+              </li>
+            </ul>
+            <div class="pulse-card-foot mono" id="hero-lock-stamp">
+              <span>SSH ed25519 · FreeTSA · BTC #977917</span>
+              <span class="hash-chip" id="hero-lock-hash">41f5b79a…4a53</span>
+            </div>
+          </aside>
+        </div>
+
+        <dl class="hero-telemetry" aria-label="Живые показатели Ready Labs">
+          <div class="telemetry-cell">
+            <dt class="mono">Проектов в Lab #01</dt>
+            <dd class="tabular" id="stat-total">34</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt class="mono">В стеке и разгоне</dt>
+            <dd class="tabular" id="stat-active">14 + 3</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt class="mono">Под стелс-замком</dt>
+            <dd class="tabular" id="stat-stealth">23</dd>
+          </div>
+          <div class="telemetry-cell telemetry-cell--accent">
+            <dt class="mono">Bitcoin OpenTimestamps</dt>
+            <dd class="tabular" id="stat-btc">#977917</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ==================== TELEMETRY TICKER (WCAG 2.2.2 PAUSABLE) ==================== -->
+    <div class="ticker-band" aria-label="Ключевые принципы Ready Labs">
+      <div class="ticker-viewport">
+        <div class="ticker-track mono" id="ticker-track">
+          <div class="ticker-group">
+            <span>READY LABS</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span>LAB #01 КИПИТ СЕЙЧАС</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span>0→1 MVP И ПРИКЛАДНОЙ ИИ</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span>ЦИФРА + ФИЗИЧЕСКИЙ КРАФТ</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span data-bind-btc-ticker>ТРОЙНОЙ ЗАМОК BTC #977917</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span>100% КОДА И IP ЗАКАЗЧИКУ</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+            <span>ПРЯМОЙ КОНТАКТ С БИЛДЕРАМИ</span>
+            <span class="ticker-sep" aria-hidden="true">◆</span>
+          </div>
+          <div class="ticker-group" aria-hidden="true">
+            <span>READY LABS</span>
+            <span class="ticker-sep">◆</span>
+            <span>LAB #01 КИПИТ СЕЙЧАС</span>
+            <span class="ticker-sep">◆</span>
+            <span>0→1 MVP И ПРИКЛАДНОЙ ИИ</span>
+            <span class="ticker-sep">◆</span>
+            <span>ЦИФРА + ФИЗИЧЕСКИЙ КРАФТ</span>
+            <span class="ticker-sep">◆</span>
+            <span data-bind-btc-ticker>ТРОЙНОЙ ЗАМОК BTC #977917</span>
+            <span class="ticker-sep">◆</span>
+            <span>100% КОДА И IP ЗАКАЗЧИКУ</span>
+            <span class="ticker-sep">◆</span>
+            <span>ПРЯМОЙ КОНТАКТ С БИЛДЕРАМИ</span>
+            <span class="ticker-sep">◆</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="ticker-control mono" id="ticker-toggle">
+        Пауза
+      </button>
+    </div>
+
+    <!-- ==================== 01 / КОНЦЕПЦИЯ СЕТИ (~30% ЧАСТЬ I) ==================== -->
+    <section class="section section--concept" id="concept">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index mono">01 // КОНЦЕПЦИЯ СЕТИ</span>
+          <h2 class="section-title">Не безликое агентство, а сеть живых лабораторий</h2>
+          <p class="section-lead">
+            Мы строим сообщество авторов, где каждый ведёт открытую мастерскую в реальном времени —
+            а клиент получает не «ресурсы из пула», а личную ответственность и точную связку сильных рук.
+          </p>
+        </div>
+
+        <ol class="concept-thesis-grid">
+          <li class="thesis-card reveal">
+            <span class="thesis-num mono">01 · ЛАБОРАТОРИЯ В ЭФИРЕ</span>
+            <h3>Показать миру, что работа кипит прямо сейчас</h3>
+            <p>
+              Обычные студии показывают причёсанный архив двухлетней давности. В Ready Labs каждый
+              участник ведёт живую мастерскую — как узел Никиты <span class="mono">@nikabargin</span>:
+              видно, что уже запущено, что прямо сейчас в разгоне и что закрыто под стелс-замком.
+              Это стандарт личной лаборатории каждого билдера сети.
+            </p>
+          </li>
+
+          <li class="thesis-card reveal">
+            <span class="thesis-num mono">02 · ПОЛЬЗА ОТ АВТОРСКОЙ ПОЗИЦИИ</span>
+            <h3>Личное действие билдера сильнее работы «по тикету»</h3>
+            <p>
+              Когда автор подписывает проект своим именем и репутацией, у продукта появляется вкус,
+              здравый смысл и защита от тупиковых решений. Вы получаете не молчаливого исполнителя,
+              которому всё равно, а союзника, которому физически неинтересно сдавать скучный шаблон.
+            </p>
+          </li>
+
+          <li class="thesis-card reveal">
+            <span class="thesis-num mono">03 · ИНДИВИДУАЛЬНОСТЬ + ПРОТОКОЛ</span>
+            <h3>Свой дизайн и фишки у каждого, единая база сети</h3>
+            <p>
+              Мы не загоняем участников в одинаковую корпоративную форму: у каждой лаборатории свой
+              визуальный характер, инструменты и темп. Но все узлы держатся концепции Ready Labs —
+              общего инкубатора, криптозащиты авторства и быстрой сборки в связки под любую задачу.
+            </p>
+          </li>
+        </ol>
+
+        <div class="pillars-grid">
+          <article class="pillar-card pillar-card--lock reveal">
+            <div class="pillar-top">
+              <span class="pillar-code mono">ОПОРА 01</span>
+              <span class="pillar-badge mono" id="concept-lock-badge">BTC #977917</span>
+            </div>
+            <h3>Тройной замок авторства</h3>
+            <p>
+              Защита идей и вех на математике, а не на обещаниях: авторская подпись
+              <code class="inline-code">SSH ed25519</code> + независимая метка времени
+              <code class="inline-code">RFC 3161 (FreeTSA)</code> + якорь в блокчейне Bitcoin
+              (<code class="inline-code">OpenTimestamps</code>).
+            </p>
+            <div class="pillar-proof mono" id="concept-lock-proof">
+              Подтверждён блок #977917 · SHA-256: 41f5b79a…4a53
+            </div>
+          </article>
+
+          <article class="pillar-card reveal">
+            <div class="pillar-top">
+              <span class="pillar-code mono">ОПОРА 02</span>
+              <span class="pillar-badge mono">АВТОРСКИЙ ВКУС</span>
+            </div>
+            <h3>Нацеленность на самовыражение</h3>
+            <p>
+              Мы против одинаковых «клонов из конструктора». У каждого продукта должен быть характер,
+              визуальная интонация и деталь, ради которой его запоминают, показывают коллегам и
+              пересылают друзьям.
+            </p>
+          </article>
+
+          <article class="pillar-card reveal">
+            <div class="pillar-top">
+              <span class="pillar-code mono">ОПОРА 03</span>
+              <span class="pillar-badge mono">СЛОЖНЫЙ R&amp;D</span>
+            </div>
+            <h3>Готовность к безумию и сложной инженерии</h3>
+            <p>
+              Нестандартная игровая механика, генератор игр под реальную задачу, AI-контур с
+              eval-тестами или дерзкий эксперимент, от которого отмахнётся типовая студия? Для нас
+              это нормальный рабочий вход.
+            </p>
+          </article>
+
+          <article class="pillar-card reveal">
+            <div class="pillar-top">
+              <span class="pillar-code mono">ОПОРА 04</span>
+              <span class="pillar-badge mono">ЦИФРА + ФИЗИКА</span>
+            </div>
+            <h3>Соединение компетенций в сильные связки</h3>
+            <p>
+              Не раздуваем штат ради сметы, а собираем точную связку билдеров под задачу — от
+              продуктового 0→1 и AI-архитектуры до веба, интерактива и выхода в физический мир:
+              крафт, кастом, пространства, гибридные объекты.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 / ЛАБОРАТОРИИ СЕТИ (6 КАРТОЧЕК) ==================== -->
+    <section class="section section--labs" id="labs">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <span class="section-index mono">02 // ЛАБОРАТОРИИ СЕТИ</span>
+            <h2 class="section-title">Живые узлы. У каждого — свой почерк</h2>
+            <p class="section-lead">
+              Первый узел уже работает в полном эфире, ещё пять лабораторий готовят запуск своих мастерских.
+              Зайдите в активную лабораторию, чтобы увидеть реальный процесс изнутри.
+            </p>
+          </div>
+          <a class="btn btn--outline section-head-cta" href="./lab.html">
+            Открыть админку сети
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="labs-grid" id="labs-grid">
+          <!-- Динамически гидратируется из window.__PRODLABS_PUBLIC__.network.nodes; fallback ниже -->
+          <article class="lab-card lab-card--active reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #01</span>
+              <span class="lab-status lab-status--live mono">
+                <span class="pulse-dot pulse-dot--sm" aria-hidden="true"></span>
+                Кипит сейчас
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <figure class="lab-avatar-frame">
+                <img
+                  src="./assets/avatar.jpg"
+                  alt="Портрет @nikabargin среди цветущей сакуры"
+                  style="object-position: 46% 45%;"
+                  width="96"
+                  height="96"
+                  loading="eager"
+                >
+              </figure>
+              <div>
+                <h3 class="lab-name">Никита Кабаргин</h3>
+                <p class="lab-handle mono">@nikabargin</p>
+                <p class="lab-role">Product Builder · 0→1, AI и нестандартный веб</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Собираю странные, своеобразные и полезные продукты: от headless e-commerce и каталогов
+              до игр и AI-инструментов. Весь стек, разгон и стелс-слоты видны в реальном времени.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>0→1 продукты</li>
+              <li>Игры и AI-инструменты</li>
+              <li>E-commerce и сайты</li>
+            </ul>
+
+            <dl class="lab-metrics mono" aria-label="Показатели лаборатории #01">
+              <div>
+                <dt>Всего</dt>
+                <dd class="tabular">34</dd>
+              </div>
+              <div>
+                <dt>В стеке</dt>
+                <dd class="tabular">14</dd>
+              </div>
+              <div>
+                <dt>Разгон</dt>
+                <dd class="tabular">3</dd>
+              </div>
+              <div>
+                <dt>Стелс</dt>
+                <dd class="tabular">23</dd>
+              </div>
+            </dl>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Тройной замок · BTC #977917</span>
+              <a class="lab-card-cta" href="./lab.html#lab">
+                Открыть лабораторию
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="lab-card lab-card--stub reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #02</span>
+              <span class="lab-status lab-status--stub mono">
+                <span class="stub-dot" aria-hidden="true"></span>
+                Скоро в сети
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <div class="lab-monogram" aria-hidden="true">
+                <span>К</span>
+              </div>
+              <div>
+                <h3 class="lab-name">Костя</h3>
+                <p class="lab-handle mono">скоро в сети</p>
+                <p class="lab-role">Билдер сети · Лаборатория в сборке</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Личная лаборатория со своим дизайном и стеком готовится к подключению в сеть Ready Labs.
+              Узел скоро включит живой пульс — а в совместных связках уже участвуем.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>Личная лаба скоро</li>
+              <li>Свой визуальный язык</li>
+              <li>Связки Ready Labs</li>
+            </ul>
+
+            <div class="lab-stub-schematic mono">
+              <span>СТАТУС: ЗАГЛУШКА · МАНИФЕСТ ГОТОВИТСЯ</span>
+            </div>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Слот зарезервирован</span>
+              <button
+                type="button"
+                class="lab-stub-action"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+                data-brief-preset="Сложный R&D / инструмент"
+                data-brief-track="Связка с участием узла Костя (LAB #02)"
+              >
+                Позвать в связку →
+              </button>
+            </div>
+          </article>
+
+          <article class="lab-card lab-card--stub reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #03</span>
+              <span class="lab-status lab-status--stub mono">
+                <span class="stub-dot" aria-hidden="true"></span>
+                Скоро в сети
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <div class="lab-monogram" aria-hidden="true">
+                <span>Д</span>
+              </div>
+              <div>
+                <h3 class="lab-name">Даня</h3>
+                <p class="lab-handle mono">скоро в сети</p>
+                <p class="lab-role">Билдер сети · Лаборатория в сборке</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Личная лаборатория со своим почерком и открытым пульсом работы готовится к запуску в
+              Ready Labs. Скоро появится собственный интерфейс узла и прямые эксперименты.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>Личная лаба скоро</li>
+              <li>Авторский подход</li>
+              <li>Связки Ready Labs</li>
+            </ul>
+
+            <div class="lab-stub-schematic mono">
+              <span>СТАТУС: ЗАГЛУШКА · МАНИФЕСТ ГОТОВИТСЯ</span>
+            </div>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Слот зарезервирован</span>
+              <button
+                type="button"
+                class="lab-stub-action"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+                data-brief-preset="Сложный R&D / инструмент"
+                data-brief-track="Связка с участием узла Даня (LAB #03)"
+              >
+                Позвать в связку →
+              </button>
+            </div>
+          </article>
+
+          <article class="lab-card lab-card--stub reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #04</span>
+              <span class="lab-status lab-status--stub mono">
+                <span class="stub-dot" aria-hidden="true"></span>
+                Скоро в сети
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <div class="lab-monogram" aria-hidden="true">
+                <span>В</span>
+              </div>
+              <div>
+                <h3 class="lab-name">Вася</h3>
+                <p class="lab-handle mono">скоро в сети</p>
+                <p class="lab-role">Билдер сети · Лаборатория в сборке</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Личная лаборатория со своим почерком, инструментами и живым пульсом готовится к
+              подключению в сеть Ready Labs.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>Личная лаба скоро</li>
+              <li>Свой визуальный язык</li>
+              <li>Связки Ready Labs</li>
+            </ul>
+
+            <div class="lab-stub-schematic mono">
+              <span>СТАТУС: ЗАГЛУШКА · МАНИФЕСТ ГОТОВИТСЯ</span>
+            </div>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Слот зарезервирован</span>
+              <button
+                type="button"
+                class="lab-stub-action"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+                data-brief-preset="Сложный R&D / инструмент"
+                data-brief-track="Связка с участием узла Вася (LAB #04)"
+              >
+                Позвать в связку →
+              </button>
+            </div>
+          </article>
+
+          <article class="lab-card lab-card--stub reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #05</span>
+              <span class="lab-status lab-status--stub mono">
+                <span class="stub-dot" aria-hidden="true"></span>
+                Скоро в сети
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <div class="lab-monogram" aria-hidden="true">
+                <span>О</span>
+              </div>
+              <div>
+                <h3 class="lab-name">Оля</h3>
+                <p class="lab-handle mono">скоро в сети</p>
+                <p class="lab-role">Билдер сети · Лаборатория в сборке</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Личная лаборатория со своим дизайном и открытым процессом работы готовится к запуску в
+              Ready Labs.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>Личная лаба скоро</li>
+              <li>Авторский подход</li>
+              <li>Связки Ready Labs</li>
+            </ul>
+
+            <div class="lab-stub-schematic mono">
+              <span>СТАТУС: ЗАГЛУШКА · МАНИФЕСТ ГОТОВИТСЯ</span>
+            </div>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Слот зарезервирован</span>
+              <button
+                type="button"
+                class="lab-stub-action"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+                data-brief-preset="Сложный R&D / инструмент"
+                data-brief-track="Связка с участием узла Оля (LAB #05)"
+              >
+                Позвать в связку →
+              </button>
+            </div>
+          </article>
+
+          <article class="lab-card lab-card--stub reveal">
+            <div class="lab-card-header">
+              <span class="lab-code mono">LAB #06</span>
+              <span class="lab-status lab-status--stub mono">
+                <span class="stub-dot" aria-hidden="true"></span>
+                Скоро в сети
+              </span>
+            </div>
+
+            <div class="lab-card-identity">
+              <div class="lab-monogram" aria-hidden="true">
+                <span>К</span>
+              </div>
+              <div>
+                <h3 class="lab-name">Катя</h3>
+                <p class="lab-handle mono">скоро в сети</p>
+                <p class="lab-role">Билдер сети · Лаборатория в сборке</p>
+              </div>
+            </div>
+
+            <p class="lab-desc">
+              Личная лаборатория со своим характером и набором фишек готовится к выходу в сеть Ready
+              Labs.
+            </p>
+
+            <ul class="tag-list" role="list">
+              <li>Личная лаба скоро</li>
+              <li>Свой визуальный язык</li>
+              <li>Связки Ready Labs</li>
+            </ul>
+
+            <div class="lab-stub-schematic mono">
+              <span>СТАТУС: ЗАГЛУШКА · МАНИФЕСТ ГОТОВИТСЯ</span>
+            </div>
+
+            <div class="lab-card-footer">
+              <span class="lab-proof mono">Слот зарезервирован</span>
+              <button
+                type="button"
+                class="lab-stub-action"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+                data-brief-preset="Сложный R&D / инструмент"
+                data-brief-track="Связка с участием узла Катя (LAB #06)"
+              >
+                Позвать в связку →
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 / ЧТО ДЕЛАЕМ (~70% ЧАСТЬ II: ОФФЕР) ==================== -->
+    <section class="section section--services" id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index mono">03 // ЧТО ДЕЛАЕМ ДЛЯ ЗАКАЗЧИКОВ</span>
+          <h2 class="section-title">От сырой идеи до боевого релиза — в цифре и физике</h2>
+          <p class="section-lead">
+            Берём проекты, где одновременно нужны скорость запуска, трезвая инженерия и характер,
+            который не стыдно вынести на рынок.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card reveal">
+            <div class="service-meta mono">
+              <span>01</span>
+              <span>ПРОДУКТ И ИИ</span>
+            </div>
+            <h3>0→1 MVP и прикладные AI-продукты</h3>
+            <p>
+              Превращаем гипотезу в работающий продукт для первых пользователей. Проводим
+              Product Discovery, собираем LLM-пайплайны, RAG по вашим данным и ИИ-агентов с
+              контролем качества (evals) и посчитанной токен-экономикой — без «ИИ-театра» ради демки.
+            </p>
+            <ul class="service-points" role="list">
+              <li>Discovery и резка лишнего до первой строки кода</li>
+              <li>Боевые LLM-сценарии, eval-проверки и предсказуемый расход токенов</li>
+              <li>Готовый к пользователям релиз с аналитикой и чистой архитектурой</li>
+            </ul>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-meta mono">
+              <span>02</span>
+              <span>ВЕБ И ИНТЕРАКТИВ</span>
+            </div>
+            <h3>Нестандартный веб, e-commerce и игры</h3>
+            <p>
+              Быстрые headless-витрины, авторские сайты, цифровые каталоги, браузерные игры и
+              интерактивные механики. Когда нужен не «ещё один шаблон из конструктора», а продукт,
+              в который хочется кликать и делиться ссылкой.
+            </p>
+            <ul class="service-points" role="list">
+              <li>Headless e-commerce, витрины с интеграцией CRM и доставки</li>
+              <li>Игровые механики, геймификация и авторская визуальная подача</li>
+              <li>Скорость загрузки, чистая типографика и доступность на всех экранах</li>
+            </ul>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-meta mono">
+              <span>03</span>
+              <span>ИНЖИНИРИНГ И R&amp;D</span>
+            </div>
+            <h3>Сложный инжиниринг и быстрые R&amp;D-пробы</h3>
+            <p>
+              Внутренние рабочие пульты, кастомный софт, автоматизация, нестандартные веб-инструменты,
+              интеграции с API и быстрые технические прототипы (PoC) для смелых механик, где
+              сначала нужно доказать реализуемость вживую.
+            </p>
+            <ul class="service-points" role="list">
+              <li>Проверка самых рискованных гипотез через рабочий код за дни</li>
+              <li>Интеграции с ERP, CRM, платёжками, логистикой и внутренними базами</li>
+              <li>Никакого vendor lock-in: документированный стек и чистые репозитории</li>
+            </ul>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-meta mono">
+              <span>04</span>
+              <span>ГИБРИД И ОФЛАЙН</span>
+            </div>
+            <h3>Физические и гибридные спецпроекты</h3>
+            <p>
+              Проекты на стыке экрана и реального мира: цифровые витрины для ремесла и кастома,
+              перенос физических материалов в интерактивный веб, событийные интерактивы, дропы и
+              бренд-эксперименты, где код усиливает физический объект.
+            </p>
+            <ul class="service-points" role="list">
+              <li>Цифровые каталоги материалов, кастомизаторы и ателье-витрины</li>
+              <li>Интерактивные стенды, квесты, дропы и связки с офлайн-событиями</li>
+              <li>Сборка междисциплинарной связки под нестандартный физический бриф</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 / ФОРМАТЫ СОТРУДНИЧЕСТВА ==================== -->
+    <section class="section section--formats" id="formats">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index mono">04 // ФОРМАТЫ ВХОДА</span>
+          <h2 class="section-title">Понятный формат работы. Без почасовой резины</h2>
+          <p class="section-lead">
+            До старта фиксируем границы, артефакты этапа и сроки. Оцениваем задачу прозрачно под
+            реальную сложность — без внезапных счетов за «часы созвонов и обсуждений».
+          </p>
+        </div>
+
+        <div class="formats-grid">
+          <article class="format-card reveal">
+            <div class="format-top">
+              <span class="format-tag mono">ТРЕК 01</span>
+              <span class="format-term mono tabular">1–2 недели</span>
+            </div>
+            <h3>Прототип-спринт</h3>
+            <p class="format-fit">
+              Когда нужно быстро проверить гипотезу, сложную механику или сырую идею до крупных
+              вложений.
+            </p>
+            <div class="format-deliverable">
+              <span class="mono">ЧТО НА РУКАХ</span>
+              <p>Кликабельный прототип или рабочий PoC, разбор рисков, архитектура и честный план запуска.</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--outline format-btn"
+              command="show-modal"
+              commandfor="brief-dialog"
+              data-open-brief
+              data-brief-preset="Сырая идея — нужен разбор"
+              data-brief-track="Прототип-спринт (1–2 недели)"
+            >
+              Запросить спринт →
+            </button>
+          </article>
+
+          <article class="format-card format-card--featured reveal">
+            <div class="format-top">
+              <span class="format-tag mono">ТРЕК 02 · ОСНОВНОЙ</span>
+              <span class="format-term mono tabular">3–6 недель</span>
+            </div>
+            <h3>Запуск 0→1 под ключ</h3>
+            <p class="format-fit">
+              Когда нужен живой MVP/MLP в бою для первых клиентов, а не презентация со слайдами в Figma.
+            </p>
+            <div class="format-deliverable">
+              <span class="mono">ЧТО НА РУКАХ</span>
+              <p>Продуктовая логика, дизайн, боевой код, ключевые интеграции, деплой и готовый к трафику релиз.</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--primary format-btn"
+              command="show-modal"
+              commandfor="brief-dialog"
+              data-open-brief
+              data-brief-preset="0→1 MVP / AI-продукт"
+              data-brief-track="Запуск 0→1 под ключ (3–6 недель)"
+            >
+              Запустить 0→1 →
+            </button>
+          </article>
+
+          <article class="format-card reveal">
+            <div class="format-top">
+              <span class="format-tag mono">ТРЕК 03</span>
+              <span class="format-term mono tabular">от 2 недель</span>
+            </div>
+            <h3>Спецпроект / Безумный R&amp;D</h3>
+            <p class="format-fit">
+              Когда задача не лезет в типовой бриф: игра, интерактивный дроп, смелый AI-инструмент
+              или гибрид цифры и офлайна.
+            </p>
+            <div class="format-deliverable">
+              <span class="mono">ЧТО НА РУКАХ</span>
+              <p>Нестандартный рабочий продукт с собственным характером и проверенной технической базой.</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--outline format-btn"
+              command="show-modal"
+              commandfor="brief-dialog"
+              data-open-brief
+              data-brief-preset="Сложный R&D / инструмент"
+              data-brief-track="Спецпроект / Безумный R&D (от 2 недель)"
+            >
+              Обсудить R&amp;D →
+            </button>
+          </article>
+
+          <article class="format-card reveal">
+            <div class="format-top">
+              <span class="format-tag mono">ТРЕК 04</span>
+              <span class="format-term mono tabular">спринты по 2 нед.</span>
+            </div>
+            <h3>Выделенная связка билдеров</h3>
+            <p class="format-fit">
+              Когда продукту нужна компактная ударная связка нужных компетенций без полугодового найма
+              в штат.
+            </p>
+            <div class="format-deliverable">
+              <span class="mono">ЧТО НА РУКАХ</span>
+              <p>Работающий софт каждые 2 недели, прямой чат с авторами кода и прозрачный прогресс.</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--outline format-btn"
+              command="show-modal"
+              commandfor="brief-dialog"
+              data-open-brief
+              data-brief-preset="Нестандартный веб / игра"
+              data-brief-track="Выделенная связка билдеров (спринты по 2 недели)"
+            >
+              Собрать связку →
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 / СРАВНЕНИЕ ==================== -->
+    <section class="section section--compare" id="compare">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index mono">05 // СРАВНЕНИЕ МОДЕЛЕЙ</span>
+          <h2 class="section-title">Почему Ready Labs, а не агентство и не одиночка</h2>
+          <p class="section-lead">
+            Без красивых лозунгов — по шести конкретным критериям, на которых обычно горят сроки,
+            бюджет и нервы заказчика.
+          </p>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table class="compare-table">
+            <caption class="visually-hidden">
+              Сравнение классической студии, фрилансера-одиночки и сети лабораторий Ready Labs по шести критериям
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Критерий</th>
+                <th scope="col">Классическая студия</th>
+                <th scope="col">Фрилансер-одиночка</th>
+                <th scope="col" class="col-ready">Ready Labs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Кто реально в коде</th>
+                <td>На пресейле сидят сеньоры, а код часто пишут джуны без надзора</td>
+                <td>Один человек — жёсткий потолок ролей и слепых зон</td>
+                <td class="col-ready">Живые билдеры с личным именем, вкусом и открытой лабораторией</td>
+              </tr>
+              <tr>
+                <th scope="row">Связь и темп старта</th>
+                <td>Испорченный телефон: сейлз → аккаунт → ПМ, недели на раскачку</td>
+                <td>Быстрый вход, но легко упереться в тупик вне его профиля</td>
+                <td class="col-ready">Прямой контакт с автором задачи, переход к рабочему коду за дни</td>
+              </tr>
+              <tr>
+                <th scope="row">Вкус и смелость</th>
+                <td>Безопасные шаблоны и страх нестандартных механик</td>
+                <td>Как повезёт; часто слепое выполнение «строго по ТЗ»</td>
+                <td class="col-ready">Авторский почерк, готовность к R&amp;D, играм и гибриду с физикой</td>
+              </tr>
+              <tr>
+                <th scope="row">Защита и стелс</th>
+                <td>Бумажный NDA «в столе» без технической фиксации</td>
+                <td>Часто вообще без контура безопасности и дисциплины доступа</td>
+                <td class="col-ready">NDA + клиентский Стелс-сейф (AES-256-GCM) + Тройной замок BTC</td>
+              </tr>
+              <tr>
+                <th scope="row">Предсказуемость</th>
+                <td>Почасовая резина, раздувание сметы и «статус-слайды»</td>
+                <td>Риск пропасть или выгореть на полпути без подстраховки</td>
+                <td class="col-ready">Фиксированные этапы, живые демо каждые 1–2 недели</td>
+              </tr>
+              <tr>
+                <th scope="row">Права и передача (IP)</th>
+                <td>Бывает vendor lock-in и закрытые проприетарные заготовки</td>
+                <td>Код без документации и аккуратного хэндовера</td>
+                <td class="col-ready">100% кода, архитектуры, ключей и IP принадлежат вам</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 / ПРОЦЕСС И ГАРАНТИИ ==================== -->
+    <section class="section section--process" id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index mono">06 // ПРОЦЕСС И ГАРАНТИИ</span>
+          <h2 class="section-title">От сырого наброска до боевого релиза за 5 шагов</h2>
+          <p class="section-lead">
+            Короткие итерации с осязаемым результатом, прямой доступ к авторам и математическая
+            фиксация авторства по запросу.
+          </p>
+        </div>
+
+        <ol class="process-steps">
+          <li class="process-step reveal">
+            <span class="step-index mono">01</span>
+            <h3>Разбор без продажников</h3>
+            <p>
+              Описываете задачу за минуту — можно сырую или дерзкую. Отвечает сам билдер: трезво
+              разбираем цель, режем лишнее и фиксируем границы этапа.
+            </p>
+          </li>
+          <li class="process-step reveal">
+            <span class="step-index mono">02</span>
+            <h3>Связка и стелс-контур</h3>
+            <p>
+              Собираем компактную связку компетенций под задачу. Закрытые и чувствительные проекты
+              сразу переводим под NDA и изолированный стелс-режим.
+            </p>
+          </li>
+          <li class="process-step reveal">
+            <span class="step-index mono">03</span>
+            <h3>Живой каркас (Walking Skeleton)</h3>
+            <p>
+              Вместо месяца статичных макетов быстро поднимаем тонкий рабочий скелет, который можно
+              открыть, покликать и проверить в деле уже в первые дни.
+            </p>
+          </li>
+          <li class="process-step reveal">
+            <span class="step-index mono">04</span>
+            <h3>Короткие релизы и проверки</h3>
+            <p>
+              Каждые 1–2 недели выкатываем рабочий инкремент на стенд и гоняем реальные сценарии
+              (для ИИ — eval-проверки качества и контроль стоимости токенов).
+            </p>
+          </li>
+          <li class="process-step reveal">
+            <span class="step-index mono">05</span>
+            <h3>Релиз, Тройной замок и 100% IP</h3>
+            <p>
+              Выводим продукт в прод, по запросу запечатываем ключевые вехи Тройным замком и полностью
+              передаём репозитории, документацию, доступы и права.
+            </p>
+          </li>
+        </ol>
+
+        <div class="guarantee-strip reveal" aria-label="Гарантии защиты и прав на продукт">
+          <div class="guarantee-item">
+            <span class="mono guarantee-kicker">ПРАВА И КОД</span>
+            <strong>100% IP и репозитории — ваши</strong>
+            <p>Никаких скрытых лицензий и привязки к подрядчику после передачи этапа.</p>
+          </div>
+          <div class="guarantee-item">
+            <span class="mono guarantee-kicker">ПРИВАТНОСТЬ</span>
+            <strong>NDA + Стелс-сейф AES-256-GCM</strong>
+            <p>Изолированные репо; клиентский код не уходит на обучение публичных моделей.</p>
+          </div>
+          <div class="guarantee-item guarantee-item--crypto">
+            <span class="mono guarantee-kicker">ТРОЙНОЙ ЗАМОК · ПОДТВЕРЖДЁН</span>
+            <strong id="process-lock-title">Bitcoin блок #977917</strong>
+            <p class="mono" id="process-lock-meta">
+              SSH ed25519 · RFC 3161 FreeTSA · SHA-256 41f5b79a…4a53
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 / ЖИВАЯ ВИТРИНА ИЗ LAB #01 ==================== -->
+    <section class="section section--showcase" id="showcase">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <span class="section-index mono">07 // ИЗ ПУЛЬСА ЛАБОРАТОРИЙ</span>
+            <h2 class="section-title">Не презентация прошлого года — живой срез из Lab #01</h2>
+            <p class="section-lead">
+              Карточки подтягиваются прямо из публичного слепка сети. Открытые проекты показаны со
+              стеком, а закрытые — строго под стелс-кодом: точно так же бережно защищаем и идеи клиентов.
+            </p>
+          </div>
+          <a class="btn btn--outline section-head-cta" href="./lab.html#lab" id="showcase-all-link">
+            Вся витрина Lab #01 (34) →
+          </a>
+        </div>
+
+        <div class="showcase-grid" id="showcase-grid">
+          <!-- Динамически гидратируется из window.__PRODLABS_PUBLIC__.projects -->
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--stack">Запущен · Стек</span>
+              <span class="project-num">#01</span>
+            </div>
+            <h3>BBR Shop</h3>
+            <p>
+              Headless-витрина интернет-магазина BBR на Nuxt 4 (Vue 3, Nitro, Pinia, Tailwind 4, i18n)
+              поверх WordPress/WooCommerce (WPGraphQL), СДЭК и RetailCRM.
+            </p>
+            <ul class="tag-list" role="list">
+              <li>Nuxt 4</li>
+              <li>WPGraphQL</li>
+              <li>СДЭК + RetailCRM</li>
+            </ul>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--stack">Запущен · Open-Source</span>
+              <span class="project-num">#06</span>
+            </div>
+            <h3>Альбом кож</h3>
+            <p>
+              Цифровой каталог образцов натуральной кожи и фактур (bbralbum.com) на Ruby on Rails 6:
+              переносит физическую палитру материалов в быстрый веб-альбом с лайтбоксом и drag-and-drop админкой.
+            </p>
+            <ul class="tag-list" role="list">
+              <li>Ruby on Rails</li>
+              <li>Физика → Веб</li>
+              <li>bbralbum.com</li>
+            </ul>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--momentum">В разгоне · Приоритет #1</span>
+              <span class="project-num">#15</span>
+            </div>
+            <h3>Генератор игр на основе поставленной задачи</h3>
+            <p>
+              Приоритет #1: постоянный ИИ-инструмент, который превращает реальную задачу или проблему
+              в рабочую игровую механику с правилами и измеримым прогрессом.
+            </p>
+            <ul class="tag-list" role="list">
+              <li>AI → Игра</li>
+              <li>0→1 R&amp;D</li>
+              <li>Приоритет #1</li>
+            </ul>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--stack">Запущен · Кастом</span>
+              <span class="project-num">#07</span>
+            </div>
+            <h3>Сайт Кастома</h3>
+            <p>
+              Витрина индивидуального пошива женской обуви по меркам (woman.bbrfactory.com): каталог
+              моделей, понятный сценарий заказа, гарантии и админка с сортировкой на Ruby on Rails.
+            </p>
+            <ul class="tag-list" role="list">
+              <li>Ruby on Rails</li>
+              <li>Ремесло и кастом</li>
+              <li>woman.bbrfactory.com</li>
+            </ul>
+          </article>
+
+          <article class="project-card project-card--stealth reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--stealth">Стелс-режим · Запечатано</span>
+              <span class="project-num">#20</span>
+            </div>
+            <h3>Project Zeta</h3>
+            <p>
+              Провокационный стелс-инструмент на стыке рынка задач и честных правил без корпоративного
+              шума. Реальное название и механики скрыты под Тройным замком.
+            </p>
+            <div class="stealth-lock-row mono">
+              <span>AES-256-GCM · BTC #977917</span>
+              <span>Только для владельца / NDA</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="showcase-footer reveal">
+          <a class="btn btn--primary" href="./lab.html#lab">
+            Открыть всю витрину и пульт Lab #01
+            <span aria-hidden="true">→</span>
+          </a>
+          <span class="showcase-note mono" id="showcase-feed-note">
+            Источник: projects.public.json · 0 утечек стелс-данных
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 08 / FAQ (НАТИВНЫЙ <details>) ==================== -->
+    <section class="section section--faq" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <span class="section-index mono">08 // ЧАСТЫЕ ВОПРОСЫ</span>
+            <h2 class="section-title" id="faq-heading">Честные ответы до первого созвона</h2>
+          </div>
+          <button
+            type="button"
+            class="btn btn--ghost faq-toggle-all mono"
+            id="faq-toggle-all"
+            aria-expanded="false"
+          >
+            <span class="faq-toggle-expand">Раскрыть все</span>
+            <span class="faq-toggle-collapse">Свернуть все</span>
+          </button>
+        </div>
+
+        <div class="faq-list" id="faq-accordion">
+          <details class="faq-item reveal" open>
+            <summary>Как защищены NDA, сырые идеи и стелс-проекты?</summary>
+            <div class="faq-body">
+              <p>
+                Подписываем NDA до обмена деталями, работаем в изолированных приватных репозиториях и
+                не отдаём код клиентов на обучение публичных моделей. А для математического подтверждения
+                авторства и даты можем запечатывать вехи Тройным замком
+                (<code class="inline-code">SSH ed25519</code> + <code class="inline-code">RFC 3161</code> +
+                <code class="inline-code">Bitcoin OTS</code>): наружу попадает только криптографический
+                хеш, сама суть остаётся полностью закрытой.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Кому принадлежат код, дизайн и интеллектуальная собственность (IP)?</summary>
+            <div class="faq-body">
+              <p>
+                На 100% вам. После завершения этапа передаём чистый Git-репозиторий, архитектуру,
+                макеты, доступы и документацию без скрытых лицензий и привязки к Ready Labs.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Кто реально будет делать проект — не передадите ли задачу джунам?</summary>
+            <div class="faq-body">
+              <p>
+                Нет. В Ready Labs нет «фасада из партнёров и конвейера из стажёров». С вами с первого
+                сообщения работают те же билдеры, которые лично проектируют, пишут код, отвечают за вкус
+                и ставят под проектом имя своей лаборатории.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>А если идея ещё сырая или кажется слишком смелой / безумной?</summary>
+            <div class="faq-body">
+              <p>
+                Это лучший момент прийти. Вам не нужно 40-страничное ТЗ: начнём с Прототип-спринта на
+                1–2 недели, отделим живое ядро от шума, проверим самую рискованную механику на практике
+                и честно скажем, стоит ли идти дальше.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Вы делаете только софт или гибрид с физическим миром тоже?</summary>
+            <div class="faq-body">
+              <p>
+                Делаем и чистый софт/ИИ, и гибридные проекты: цифровые витрины для ремесла и кастома,
+                событийные интерактивы, дропы и коллаборации на стыке кода и физического объекта.
+                Под конкретный бриф собираем точную связку компетенций внутри сети.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Какие сроки и как устроена оплата?</summary>
+            <div class="faq-body">
+              <p>
+                Прототип-спринт занимает 1–2 недели, запуск боевого MVP 0→1 — 3–6 недель. Делим работу
+                на короткие понятные этапы с фиксированными артефактами и согласуем стоимость до старта —
+                без внезапных счетов за «часы обсуждений».
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 09 / ФИНАЛЬНЫЙ CTA ==================== -->
+    <section class="section section--cta" id="contact">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div class="cta-panel-grid" aria-hidden="true"></div>
+          <div class="cta-panel-content">
+            <span class="section-index mono">09 // СТАРТ БЕЗ ТРЕНИЯ</span>
+            <h2 class="cta-title">Начнём с сути задачи, а не с дежурного звонка продажника</h2>
+            <p class="cta-lead">
+              Опишите идею, боль или дерзкую задумку за 60 секунд. Ответит живой билдер — с трезвым
+              взглядом на скоуп, сроки и связку под задачу.
+            </p>
+            <div class="cta-actions">
+              <button
+                type="button"
+                class="btn btn--primary btn--lg"
+                command="show-modal"
+                commandfor="brief-dialog"
+                data-open-brief
+              >
+                Заполнить короткий бриф
+                <span aria-hidden="true">→</span>
+              </button>
+              <a
+                class="btn btn--outline btn--lg"
+                href="https://t.me/nikabargin"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Написать в Telegram
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Ready Labs — наверх">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Ready Labs</span>
+            <span class="brand-sub mono">СЕТЬ АВТОРСКИХ ЛАБОРАТОРИЙ</span>
+          </span>
+        </a>
+        <p class="footer-note">
+          Сложные цифровые и физические проекты — без прослоек, с открытым пульсом работы и 100% передачей IP.
+        </p>
+      </div>
+
+      <nav class="footer-links" aria-label="Ссылки футера">
+        <a href="./lab.html">Админка лабораторий →</a>
+        <a href="./lab.html#lab">Лаборатория Никиты (Lab #01)</a>
+        <a href="https://t.me/nikabargin" target="_blank" rel="noopener noreferrer">Telegram @nikabargin ↗</a>
+        <a href="https://github.com/nikabargin" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+
+    <div class="container footer-bottom mono">
+      <span id="footer-lock-line">
+        Тройной замок · SSH ed25519 · RFC 3161 FreeTSA · Bitcoin блок #977917
+      </span>
+      <span id="footer-hash-line">SHA-256: 41f5b79a…4a53</span>
+    </div>
+  </footer>
+
+  <!-- ==================== NATIVE <dialog closedby="any"> BRIEF BUILDER ==================== -->
+  <dialog id="brief-dialog" class="brief-dialog" closedby="any" aria-labelledby="brief-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <span class="mono dialog-kicker">READY LABS // ВХОД БЕЗ ТРЕНИЯ · 60 СЕК</span>
+          <h2 class="dialog-title" id="brief-dialog-title">Обсудить проект</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-btn dialog-close"
+          data-close-dialog
+          aria-label="Закрыть окно брифа"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </header>
+
+      <form class="brief-form" id="brief-form" novalidate>
+        <fieldset class="chip-fieldset">
+          <legend>1. Что собираем?</legend>
+          <div class="chip-group">
+            <input type="radio" name="briefType" id="type-mvp" value="0→1 MVP / AI-продукт" checked>
+            <label for="type-mvp">0→1 MVP / AI-продукт</label>
+
+            <input type="radio" name="briefType" id="type-web" value="Нестандартный веб / игра">
+            <label for="type-web">Нестандартный веб / игра</label>
+
+            <input type="radio" name="briefType" id="type-rnd" value="Сложный R&D / инструмент">
+            <label for="type-rnd">Сложный R&amp;D / инструмент</label>
+
+            <input type="radio" name="briefType" id="type-hybrid" value="Физика / гибридный спецпроект">
+            <label for="type-hybrid">Физика / гибридный спецпроект</label>
+
+            <input type="radio" name="briefType" id="type-raw" value="Сырая идея — нужен разбор">
+            <label for="type-raw">Сырая идея — нужен разбор</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="chip-fieldset">
+          <legend>2. На какой вы стадии?</legend>
+          <div class="chip-group">
+            <input type="radio" name="briefStage" id="stage-idea" value="Только идея" checked>
+            <label for="stage-idea">Только идея</label>
+
+            <input type="radio" name="briefStage" id="stage-proto" value="Есть прототип / концепт">
+            <label for="stage-proto">Есть прототип / концепт</label>
+
+            <input type="radio" name="briefStage" id="stage-live" value="Живой продукт, надо усилить">
+            <label for="stage-live">Живой продукт, надо усилить</label>
+          </div>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="brief-details">3. Суть задачи</label>
+          <span class="field-hint" id="brief-details-hint">
+            Пара предложений: что строим, для кого и в чём главная сложность или дерзость.
+          </span>
+          <textarea
+            id="brief-details"
+            name="briefDetails"
+            rows="3"
+            aria-describedby="brief-details-hint"
+            placeholder="Что строим, для кого и что в этом самое интересное или сложное?"
+            autofocus
+          ></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="brief-contact">4. Имя и контакт (опционально)</label>
+            <input
+              id="brief-contact"
+              name="briefContact"
+              type="text"
+              autocomplete="name"
+              placeholder="Имя, @telegram или почта"
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="brief-track">Формат (опционально)</label>
+            <input
+              id="brief-track"
+              name="briefTrack"
+              type="text"
+              placeholder="Например: Прототип-спринт (1–2 недели)"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="nda-check">
+          <input type="checkbox" id="brief-nda" name="briefNda">
+          <label for="brief-nda">
+            Нужен NDA / Стелс-режим с первого сообщения
+          </label>
+        </div>
+
+        <div class="brief-preview-box">
+          <div class="brief-preview-head mono">
+            <span>СОБРАННЫЙ ТЕКСТ БРИФА</span>
+            <span id="brief-copy-status" role="status" aria-live="polite"></span>
+          </div>
+          <pre class="brief-preview-text mono" id="brief-preview-text"></pre>
+        </div>
+
+        <div class="dialog-actions">
+          <a
+            id="brief-telegram-link"
+            class="btn btn--primary"
+            href="https://t.me/nikabargin"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Отправить в Telegram
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="btn btn--outline" id="brief-copy-btn">
+            Скопировать бриф
+          </button>
+          <button type="button" class="btn btn--ghost" data-close-dialog>
+            Закрыть
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>

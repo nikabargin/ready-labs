@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var t = localStorage.getItem('incubator-theme');
+      if (t === 'light' || t === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.documentElement.dataset.theme = t;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="description" content="Ready Labs — сеть живых лабораторий билдеров и личная лаборатория 0→1 @nikabargin (Узел #01) с реальным AES-256-GCM стелс-режимом и Тройным замком авторства.">
+  <title>Ready Labs // Админка лабораторий · Узел #01 @nikabargin</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141412'/%3E%3Crect x='5' y='5' width='8' height='8' fill='%23E63B1F'/%3E%3Cpath d='M16 11h11v3H16zm0 7h11v3H16zM5 18h8v9H5z' fill='%23F4F2EB'/%3E%3C/svg%3E"
+  >
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data/projects-public-data.js"></script>
+  <script defer src="./data/vault-enc-data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-layer="lab" data-mobile-panel="stack" data-auth-mode="guest">
+  <a class="skip-link" href="#main-console">Перейти к рабочему пульту</a>
+
+  <div class="lab-shell">
+    <!-- ==================== TOP CONSOLE BAR (~48px) ==================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a
+          href="./index.html"
+          class="topbar-back-link mono"
+          id="topbar-back-home"
+          aria-label="Вернуться на главный лендинг Ready Labs"
+          title="Вернуться на главный лендинг Ready Labs"
+        >
+          <span aria-hidden="true">←</span>
+          <span class="topbar-back-label">Ready Labs</span>
+        </a>
+
+        <nav class="layer-switcher" id="layer-switcher" aria-label="Слои платформы Ready Labs">
+          <button
+            type="button"
+            class="layer-btn"
+            id="switch-layer-network"
+            data-layer="network"
+            aria-current="false"
+            title="Открыть общий уровень сети Ready Labs"
+          >
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="layer-btn-label mono">READY LABS<span class="mobile-compact-hide"> · СЕТЬ</span></span>
+          </button>
+
+          <button
+            type="button"
+            class="layer-btn"
+            id="switch-layer-lab"
+            data-layer="lab"
+            aria-current="page"
+            title="Открыть личную лабораторию @nikabargin · Узел #01"
+          >
+            <span class="layer-node-dot" aria-hidden="true"></span>
+            <span class="layer-btn-label mono"><span class="mobile-compact-hide">@nikabargin · </span>УЗЕЛ #01</span>
+          </button>
+        </nav>
+
+        <span class="live-pill mono" id="live-pulse-pill" title="Живая мастерская: новые гипотезы и проекты в работе">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-pill-text">КИПИТ <span class="live-pill-ext">СЕЙЧАС</span></span>
+        </span>
+
+        <button
+          type="button"
+          class="launcher-pill mono"
+          id="launcher-status-pill"
+          hidden
+          title="Войдите как владелец, чтобы запускать локальные проекты"
+        >
+          <span class="launcher-dot" aria-hidden="true"></span>
+          <span id="launcher-pill-label">ЛАУНЧЕР</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Guest Auth Button -->
+        <button
+          type="button"
+          id="open-auth"
+          class="btn-auth btn-compact"
+          title="Войти как владелец и расшифровать стелс-сейф (AES-256-GCM)"
+        >
+          <span class="auth-icon" aria-hidden="true">🔒</span>
+          <span class="auth-label">Войти</span>
+        </button>
+
+        <!-- Owner Controls (visible only after Web Crypto unlock) -->
+        <div class="owner-controls" id="owner-controls" hidden>
+          <button
+            type="button"
+            id="owner-lock-btn"
+            class="btn-owner-unlocked btn-compact"
+            title="Сейф расшифрован в памяти. Нажмите, чтобы закрыть и выйти в гостевой режим"
+          >
+            <span aria-hidden="true">🔓</span>
+            <span class="owner-label">Владелец</span>
+          </button>
+
+          <button
+            type="button"
+            id="guest-preview-toggle"
+            class="btn-guest-preview btn-compact"
+            aria-pressed="false"
+            title="Переключить взгляд между полным сейфом владельца и стерильной витриной гостя"
+          >
+            <span class="preview-eye" aria-hidden="true">◉</span>
+            <span id="guest-preview-label">Глазами гостя</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="open-inquiry"
+          class="btn-primary btn-compact"
+          title="Позвать Ready Labs или @nikabargin в проект"
+        >
+          <span>Позвать нас</span>
+        </button>
+
+        <button
+          type="button"
+          id="open-add-idea"
+          class="btn-secondary btn-compact topbar-desktop-only"
+          title="Добавить идею или перенести активный проект в лабораторию"
+        >
+          <span aria-hidden="true">+</span>
+          <span>Идея</span>
+        </button>
+
+        <button
+          type="button"
+          id="open-export"
+          class="btn-secondary btn-compact topbar-desktop-only"
+          title="Экспортировать обновлённый vault.private.json"
+          hidden
+        >
+          <span>Экспорт</span>
+          <span class="unsaved-badge mono" id="unsaved-badge" hidden>0</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Переключить цветовую тему"
+        >
+          <span class="theme-icon theme-icon--sun" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon--moon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+          <span class="theme-toggle-label" id="theme-toggle-label">Тема</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CONSOLE STAGE ==================== -->
+    <div class="console-stage" id="main-console" tabindex="-1">
+      <!-- ==================== VIEW A: READY LABS · СЕТЬ (#network) ==================== -->
+      <section
+        class="network-workspace"
+        id="network-view"
+        aria-label="Ready Labs — сеть живых лабораторий билдеров"
+        hidden
+      >
+        <!-- LEFT COLUMN: MANIFESTO + CLIENT CTA + LIVE PULSE -->
+        <aside class="network-rail" aria-label="Манифест Ready Labs и живой пульс сети">
+          <div class="network-brand-box">
+            <div class="network-kicker-row">
+              <span class="network-kicker mono">FEDERATION // DIGITAL &amp; PHYSICAL</span>
+              <span class="triple-lock-chip mono" id="network-lock-chip" title="Криптографический Тройной замок авторства">
+                🔒 Тройной замок
+              </span>
+            </div>
+            <h1 class="network-title">READY LABS</h1>
+            <p class="network-tagline" id="network-tagline">
+              Сеть живых лабораторий билдеров: показываем миру реальное кипение работы, берёмся за смелые технические задачи и собираем сильные связки под цифровые и физические проекты.
+            </p>
+            <p class="network-positioning" id="network-positioning">
+              Не безликое агентство, а федерация авторских лабораторий со своим дизайном, характером, общим инкубатором и акселератором 0→1.
+            </p>
+          </div>
+
+          <div class="network-cta-card">
+            <h2 class="network-cta-title">Есть смелая задача?</h2>
+            <p class="network-cta-text">
+              Подключим нужных билдеров сети под цифровой продукт, физический объект или гибридный запуск.
+            </p>
+            <div class="network-cta-buttons">
+              <button
+                type="button"
+                class="btn-primary btn-compact network-cta-btn"
+                data-open-inquiry="client"
+              >
+                Обратиться в Ready Labs
+              </button>
+              <button
+                type="button"
+                class="btn-secondary btn-compact network-cta-btn"
+                data-open-inquiry="creator"
+              >
+                Стать креатором сети
+              </button>
+            </div>
+          </div>
+
+          <section class="pulse-box" aria-labelledby="pulse-heading">
+            <div class="pulse-header">
+              <div class="pulse-title-wrap">
+                <span class="live-dot" aria-hidden="true"></span>
+                <h2 class="pulse-title mono" id="pulse-heading">Живой пульс сети</h2>
+              </div>
+              <span class="pulse-mode-pill mono" id="pulse-mode-pill">PUBLIC FEED</span>
+            </div>
+            <ul class="pulse-list" id="network-pulse-list"></ul>
+          </section>
+
+          <footer class="rail-footer">
+            <span class="mono rail-source" id="network-source-badge">READY LABS // v2</span>
+            <button type="button" class="rail-link" id="network-about-btn">О федерации ↗</button>
+          </footer>
+        </aside>
+
+        <!-- RIGHT COLUMN: CREATOR CHAIN + INCUBATOR / ACCELERATOR / COLLABS -->
+        <div class="network-workbench">
+          <div class="network-bar">
+            <div class="network-telemetry" id="network-telemetry">
+              <span class="telemetry-chip mono" id="net-stat-nodes">Узлы: 1 активен · 2 в сборке</span>
+              <span class="telemetry-chip mono" id="net-stat-projects">Проектов: 34</span>
+              <span class="telemetry-chip mono" id="net-stat-collabs">⇄ Коллаб: 7</span>
+              <span class="telemetry-chip telemetry-chip--stealth mono" id="net-stat-stealth">🔒 Стелс: 23</span>
+            </div>
+
+            <button
+              type="button"
+              class="btn-secondary btn-compact"
+              data-switch-layer="lab"
+            >
+              Открыть Узел #01 →
+            </button>
+          </div>
+
+          <div class="network-body" id="network-body">
+            <!-- SECTION 1: CREATOR NODES -->
+            <section class="net-section" aria-labelledby="nodes-heading">
+              <div class="deck-header">
+                <div class="deck-header-left">
+                  <span class="status-dot status-dot--momentum" aria-hidden="true"></span>
+                  <h2 class="deck-title mono" id="nodes-heading">Цепь креаторов · Узлы лабораторий</h2>
+                  <span class="deck-count mono" id="nodes-count">1 / 3</span>
+                </div>
+                <span class="deck-caption">У каждого креатора — свой независимый сайт, почерк и 100% прав на проекты</span>
+              </div>
+              <div class="nodes-grid" id="network-nodes-grid"></div>
+            </section>
+
+            <!-- SECTION 2: ECOSYSTEM + COLLABORATIVE / STEALTH PROJECTS -->
+            <section class="net-section" aria-labelledby="ecosystem-heading">
+              <div class="deck-header">
+                <div class="deck-header-left">
+                  <span class="status-dot status-dot--stack" aria-hidden="true"></span>
+                  <h2 class="deck-title mono" id="ecosystem-heading">Общий инкубатор, акселератор и коллаборации</h2>
+                  <span class="deck-count mono" id="network-projects-count">8</span>
+                </div>
+                <button type="button" class="deck-action" id="network-all-projects-btn" data-switch-layer="lab">
+                  Все 34 проекта в Узле #01 →
+                </button>
+              </div>
+
+              <div class="ecosystem-strip" id="network-ecosystem-strip"></div>
+              <div class="network-projects-grid" id="network-projects-grid"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW B: @nikabargin · УЗЕЛ #01 (#lab) ==================== -->
+      <div class="lab-workspace" id="lab-view">
+        <!-- LEFT RAIL: PRODUCT BUILDER PROFILE + GAP RADAR -->
+        <aside class="profile-rail" id="profile-rail" aria-label="Карточка продакта и радар пробелов">
+          <div class="profile-head">
+            <div class="avatar-frame" title="Я в сакуре смотрю на наш будущий проект">
+              <img
+                id="profile-photo"
+                src="./assets/avatar.jpg"
+                alt="Портрет @nikabargin среди цветущей сакуры"
+                width="76"
+                height="76"
+                decoding="async"
+                fetchpriority="high"
+              >
+              <span class="avatar-fallback mono" id="avatar-fallback" aria-hidden="true" hidden>NB</span>
+            </div>
+
+            <div class="profile-identity">
+              <p class="profile-greeting mono" id="profile-greeting">УЗЕЛ #01 · READY LABS</p>
+              <h1 class="profile-name" id="profile-name">@nikabargin</h1>
+              <span class="role-badge" id="profile-role">Product Builder · 0→1 и AI</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="triple-lock-strip"
+            id="profile-triple-lock-btn"
+            title="Все проекты и стелс-идеи запечатаны криптографическим Тройным замком авторства"
+          >
+            <span class="triple-lock-strip-left mono">
+              <span aria-hidden="true">🔒</span>
+              <span id="profile-triple-lock-label">Тройной замок · 28.11</span>
+            </span>
+            <span class="triple-lock-strip-meta mono" id="profile-triple-lock-hash">SSH · TSA · BTC</span>
+          </button>
+
+          <p class="profile-tagline" id="profile-tagline">Делаю сайты. Привлекаю нужных людей.</p>
+
+          <p class="profile-bio" id="profile-bio">
+            Мучу странные, своеобразные и полезные проекты: от e-commerce и утилит до игр и AI-инструментов. Веду цикл 0→1 — от Product Discovery и гипотез до рабочего MVP с ИИ.
+          </p>
+
+          <ul class="skills-grid" id="profile-skills" aria-label="Ключевые компетенции"></ul>
+
+          <div class="profile-links-wrap">
+            <div class="profile-links" id="profile-links"></div>
+            <button
+              type="button"
+              class="btn-primary btn-compact profile-hire-btn"
+              id="profile-hire-btn"
+              data-open-inquiry="client-node01"
+            >
+              Обратиться ко мне
+            </button>
+            <button
+              type="button"
+              class="missing-links-slot"
+              id="missing-links-slot"
+              title="Эти контактные слоты пока не заполнены в профиле"
+            >
+              <span class="gap-dot" aria-hidden="true"></span>
+              <span id="missing-links-text">GitHub · Email — слоты пусты</span>
+              <span class="mono missing-links-tag">пробел</span>
+            </button>
+          </div>
+
+          <section class="gap-radar" aria-labelledby="radar-heading">
+            <div class="radar-header">
+              <h2 class="radar-title mono" id="radar-heading">Радар пробелов</h2>
+              <span class="radar-hint">клик → фильтр</span>
+            </div>
+            <div class="radar-list" id="radar-list" role="group" aria-label="Быстрые фильтры по пробелам"></div>
+            <p class="radar-all-clear" id="radar-all-clear" hidden>Пробелов нет — витрина собрана</p>
+          </section>
+
+          <div class="rail-mobile-actions">
+            <button type="button" id="mobile-open-about" class="btn-secondary btn-compact">О подходе</button>
+            <button type="button" id="mobile-open-add-idea" class="btn-secondary btn-compact">+ Идея</button>
+            <button type="button" id="mobile-open-export" class="btn-secondary btn-compact" hidden>
+              <span>Экспорт</span>
+              <span class="unsaved-badge mono" id="mobile-unsaved-badge" hidden>0</span>
+            </button>
+          </div>
+
+          <footer class="rail-footer">
+            <span class="mono rail-source" id="data-source-badge">PUBLIC // FEED</span>
+            <button type="button" id="rail-about-link" class="rail-link">О подходе ↗</button>
+          </footer>
+        </aside>
+
+        <!-- RIGHT WORKBENCH: DECKS, VIEWS & SEARCH -->
+        <main class="workbench" id="workbench" tabindex="-1">
+          <!-- Guest Preview Banner (only when owner toggles "Глазами гостя") -->
+          <div class="preview-banner" id="guest-preview-banner" hidden>
+            <span class="preview-banner-text">
+              <strong>Режим «Глазами гостя»</strong> — вы видите точную стерильную витрину, доступную посетителям (стелс-идеи скрыты под кодовыми именами).
+            </span>
+            <button type="button" id="exit-guest-preview-btn" class="btn-secondary btn-compact">
+              Вернуться к владельцу
+            </button>
+          </div>
+
+          <div class="workbench-bar">
+            <div class="mode-tabs" id="mode-tabs" role="group" aria-label="Режимы просмотра лаборатории">
+              <button type="button" class="mode-tab" data-mode="lab" aria-pressed="true">
+                <span>Лаборатория</span>
+                <span class="tab-count mono" data-count="total">—</span>
+              </button>
+              <button type="button" class="mode-tab" data-mode="stack" aria-pressed="false">
+                <span>Стек</span>
+                <span class="tab-count mono" data-count="stack">—</span>
+              </button>
+              <button type="button" class="mode-tab" data-mode="ideas" aria-pressed="false">
+                <span>Идеи</span>
+                <span class="tab-count mono" data-count="ideasTotal">—</span>
+              </button>
+              <button type="button" class="mode-tab mode-tab--gaps" data-mode="gaps" aria-pressed="false">
+                <span>Пробелы</span>
+                <span class="tab-count mono" data-count="gaps">—</span>
+              </button>
+              <button
+                type="button"
+                class="mode-tab mode-tab--local"
+                id="mode-tab-local"
+                data-mode="local"
+                aria-pressed="false"
+                hidden
+              >
+                <span class="launcher-tab-dot" aria-hidden="true"></span>
+                <span>Локальные</span>
+                <span class="tab-count mono" data-count="local">0</span>
+              </button>
+            </div>
+
+            <div class="workbench-bar-right">
+              <div class="readiness-meter" title="Процент заполненности витрины и карточек">
+                <span class="readiness-label">Витрина</span>
+                <div
+                  class="progress-track"
+                  id="readiness-bar"
+                  role="progressbar"
+                  aria-label="Заполненность витрины"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <span class="progress-fill" id="readiness-fill"></span>
+                </div>
+                <span class="readiness-pct mono" id="readiness-pct">0%</span>
+              </div>
+
+              <button type="button" id="active-filter-pill" class="active-filter-pill" hidden>
+                <span id="active-filter-label">Фильтр</span>
+                <span class="active-filter-x" aria-hidden="true">×</span>
+              </button>
+
+              <div class="search-box" role="search">
+                <label for="project-search" class="sr-only">Поиск по проектам, кодовым именам и тегам</label>
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                </span>
+                <input
+                  type="search"
+                  id="project-search"
+                  name="q"
+                  class="search-input"
+                  placeholder="Поиск по проектам и тегам…"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button
+                  type="button"
+                  id="search-clear"
+                  class="search-clear"
+                  aria-label="Очистить поиск"
+                  hidden
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="subfilter-bar" id="subfilter-bar" hidden>
+            <div class="subfilter-group" id="subfilter-primary" role="group" aria-label="Дополнительный фильтр"></div>
+            <div class="subfilter-group" id="subfilter-categories" role="group" aria-label="Фильтр по категориям"></div>
+          </div>
+
+          <div class="workbench-body" id="workbench-body">
+            <noscript>
+              <div class="noscript-notice">
+                Для работы пульта Ready Labs требуется JavaScript. Публичная витрина хранится в
+                <code>site/data/projects.public.json</code>.
+              </div>
+            </noscript>
+
+            <div id="workbench-content" class="workbench-content"></div>
+
+            <div id="empty-state" class="empty-state" hidden>
+              <p class="empty-code mono">00 // ПУСТО</p>
+              <h2 class="empty-title" id="empty-title">По этому фильтру ничего не нашлось</h2>
+              <p class="empty-text" id="empty-text">Попробуйте убрать поиск или сбросить фильтр.</p>
+              <button type="button" id="empty-reset" class="btn-primary btn-compact">Сбросить фильтры</button>
+            </div>
+          </div>
+
+          <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM TAB BAR (< 960px) ==================== -->
+    <nav class="mobile-tabs" id="mobile-tabs" aria-label="Разделы мобильной консоли Ready Labs">
+      <button type="button" class="mobile-tab" data-mobile-tab="network" aria-pressed="false">
+        <span class="mobile-tab-label">Сеть</span>
+        <span class="mobile-tab-count mono">RL</span>
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-tab="profile" aria-pressed="false">
+        <span class="mobile-tab-label">Профиль</span>
+        <span class="mobile-tab-count mono">#01</span>
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-tab="stack" aria-pressed="true">
+        <span class="mobile-tab-label">Стек</span>
+        <span class="mobile-tab-count mono" data-count="stack">—</span>
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-tab="ideas" aria-pressed="false">
+        <span class="mobile-tab-label">Идеи</span>
+        <span class="mobile-tab-count mono" data-count="ideasTotal">—</span>
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-tab="gaps" aria-pressed="false">
+        <span class="mobile-tab-label">Пробелы</span>
+        <span class="mobile-tab-count mono" data-count="gaps">—</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TOAST -->
+  <div id="lab-toast" class="lab-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ==================== MODAL 1: OWNER AUTH (WEB CRYPTO AES-256-GCM) ==================== -->
+  <dialog
+    id="auth-dialog"
+    class="lab-dialog"
+    closedby="any"
+    aria-labelledby="auth-dialog-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <h2 id="auth-dialog-title" class="dialog-heading-sm">Вход владельца · Расшифровка сейфа</h2>
+          <p class="dialog-sub">Локальная расшифровка <code>vault.enc.json</code> через Web Crypto API (PBKDF2-SHA256 + AES-256-GCM).</p>
+        </div>
+
+        <button
+          type="button"
+          id="auth-close"
+          class="dialog-close"
+          aria-label="Закрыть окно входа владельца"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="auth-form" class="dialog-body modal-form" novalidate>
+        <div class="auth-context-note" id="auth-context-note" hidden></div>
+
+        <div class="auth-crypto-meta mono" id="auth-crypto-meta">
+          <span>AES-256-GCM</span>
+          <span>PBKDF2 · 310k</span>
+          <span id="auth-vault-counts">34 проекта · 23 стелс</span>
+        </div>
+
+        <div class="auth-demo-box" id="auth-demo-box">
+          <p class="auth-demo-text">
+            <strong>Публичная витрина Ready Labs:</strong> приватный сейф владельца физически
+            исключён из этой онлайн-сборки и хранится только локально.
+          </p>
+        </div>
+
+        <div class="form-field">
+          <label for="auth-passphrase" class="form-label">Пароль от сейфа владельца <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="auth-passphrase-hint" class="form-hint">Ключ хранится только в оперативной памяти вкладки и очищается при выходе или перезагрузке.</span>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="auth-passphrase"
+              name="passphrase"
+              class="form-control password-input"
+              required
+              autocomplete="current-password"
+              aria-invalid="false"
+              aria-describedby="auth-passphrase-hint"
+              data-error="auth-error"
+              placeholder="Введите пароль сейфа…"
+            >
+            <button
+              type="button"
+              id="auth-toggle-vis"
+              class="password-vis-btn"
+              aria-label="Показать пароль"
+              aria-pressed="false"
+            >
+              Показать
+            </button>
+          </div>
+          <p id="auth-error" class="form-error" role="alert" hidden></p>
+        </div>
+
+        <div class="dialog-footer dialog-footer--inline">
+          <button type="button" id="auth-cancel" class="btn-secondary btn-compact">Остаться гостем</button>
+          <button type="submit" id="auth-submit" class="btn-primary btn-compact">
+            Расшифровать (AES-256-GCM)
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 2: PROJECT / IDEA INSPECTOR + PRIVACY TOGGLE ==================== -->
+  <dialog
+    id="project-dialog"
+    class="lab-dialog lab-dialog--wide"
+    closedby="any"
+    aria-labelledby="dialog-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div class="dialog-meta">
+          <span class="drop-number mono" id="dialog-number">#01</span>
+          <span class="status-badge" id="dialog-status">Статус</span>
+          <span class="lifecycle-pill mono" id="dialog-lifecycle" hidden>Идея</span>
+          <span class="category-pill" id="dialog-category">Категория</span>
+          <span class="visibility-pill mono" id="dialog-visibility-badge">Публичный</span>
+          <span class="collab-pill mono" id="dialog-collab-badge" hidden>⇄ Коллаб</span>
+          <span class="local-pill mono" id="dialog-local-badge" hidden>Локально</span>
+        </div>
+
+        <button
+          type="button"
+          id="dialog-close"
+          class="dialog-close"
+          aria-label="Закрыть карточку проекта"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body" id="project-dialog-body">
+        <div class="dialog-title-row">
+          <div class="dialog-title-group">
+            <h2 id="dialog-title" class="dialog-title"></h2>
+            <p id="dialog-codename-sub" class="dialog-codename-sub mono" hidden></p>
+          </div>
+          <a
+            id="dialog-live-link"
+            class="btn-secondary btn-compact dialog-live-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            Открыть проект ↗
+          </a>
+        </div>
+
+        <!-- OWNER-ONLY LIVE PRIVACY TOGGLE BAR -->
+        <div class="privacy-toggle-bar" id="dialog-privacy-bar" hidden>
+          <div class="privacy-toggle-info">
+            <span class="privacy-toggle-title mono">Тумблер приватности</span>
+            <span class="privacy-toggle-desc" id="dialog-privacy-desc">Скрыт в стелс-режиме под кодовым именем</span>
+          </div>
+          <label class="switch-control" for="dialog-visibility-switch">
+            <span class="switch-state-label mono" id="dialog-privacy-state-label">Стелс</span>
+            <input
+              type="checkbox"
+              switch
+              id="dialog-visibility-switch"
+              class="native-switch"
+              role="switch"
+            >
+          </label>
+        </div>
+
+        <!-- TRIPLE-LOCK VERIFICATION STRIP -->
+        <section class="triple-lock-box" id="dialog-triple-lock" aria-label="Тройной замок авторства" hidden>
+          <div class="triple-lock-top">
+            <span class="triple-lock-title mono">🔒 Тройной замок авторства</span>
+            <span class="triple-lock-proof mono" id="dialog-lock-proof-id">—</span>
+          </div>
+          <div class="triple-lock-pills mono" id="dialog-lock-pills"></div>
+        </section>
+
+        <!-- OWNER-ONLY LOCAL LAUNCHER PANEL (visible ONLY when launcher online + Owner unlocked + bound project) -->
+        <section
+          class="launcher-panel"
+          id="dialog-launcher-panel"
+          aria-labelledby="dialog-launcher-heading"
+          hidden
+        >
+          <div class="launcher-panel-top">
+            <h3 class="dialog-block-title launcher-panel-title" id="dialog-launcher-heading">
+              Локальный запуск
+            </h3>
+            <span class="launcher-status-chip mono" id="dialog-launcher-status">○ Остановлен</span>
+          </div>
+
+          <div class="launcher-panel-meta">
+            <span class="launcher-meta-chip mono" id="dialog-launcher-dir" title="Локальная папка проекта">📁 —</span>
+            <span class="launcher-meta-chip" id="dialog-launcher-framework" hidden></span>
+            <code class="launcher-cmd-preview" id="dialog-launcher-cmd"></code>
+          </div>
+
+          <p class="launcher-panel-error" id="dialog-launcher-error" role="alert" hidden></p>
+
+          <div class="launcher-panel-actions">
+            <button
+              type="button"
+              id="dialog-launcher-start"
+              class="btn-primary btn-compact launcher-action-start"
+            >
+              ▶ Запустить и открыть
+            </button>
+            <a
+              id="dialog-launcher-open-url"
+              class="btn-launcher-open btn-compact mono"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              ↗ Открыть вкладку
+            </a>
+            <button
+              type="button"
+              id="dialog-launcher-stop"
+              class="btn-danger btn-compact"
+              hidden
+            >
+              ■ Остановить
+            </button>
+            <button
+              type="button"
+              id="dialog-launcher-open-dir"
+              class="btn-secondary btn-compact"
+            >
+              Папка в Finder
+            </button>
+          </div>
+
+          <div class="launcher-stamp-bar" id="dialog-launcher-stamp-bar">
+            <div class="launcher-stamp-info">
+              <span class="launcher-stamp-label mono">🔒 Слепок проекта:</span>
+              <time class="launcher-stamp-date mono" id="dialog-launcher-stamp-date">Ещё не запечатан отдельно</time>
+              <span class="launcher-stamp-badge mono" id="dialog-launcher-stamp-badge" hidden></span>
+            </div>
+            <div class="launcher-stamp-actions">
+              <button
+                type="button"
+                id="dialog-launcher-stamp-btn"
+                class="launch-btn launch-btn--stamp mono"
+              >
+                🔒 Запечатать сейчас
+              </button>
+              <button
+                type="button"
+                id="dialog-launcher-upgrade-btn"
+                class="launch-btn launch-btn--subtle mono"
+                hidden
+              >
+                ⚡ Проверить Bitcoin
+              </button>
+            </div>
+          </div>
+
+          <details class="launcher-logs-details" id="dialog-launcher-logs-details">
+            <summary class="launcher-logs-summary mono" id="dialog-launcher-logs-summary">
+              <span>Логи процесса</span>
+              <span class="launcher-logs-badge" id="dialog-launcher-logs-count">0 строк</span>
+            </summary>
+            <div class="launcher-logs-body">
+              <div class="launcher-logs-toolbar">
+                <span class="launcher-logs-hint mono" id="dialog-launcher-logs-meta">Последние 100 строк stdout / stderr</span>
+                <button
+                  type="button"
+                  id="dialog-launcher-logs-refresh"
+                  class="launcher-mini-action mono"
+                >
+                  ↻ Обновить
+                </button>
+              </div>
+              <pre
+                id="dialog-launcher-logs-pre"
+                class="launcher-logs-pre mono"
+                role="region"
+                aria-label="Логи локального процесса"
+                tabindex="0"
+              ><code id="dialog-launcher-logs-code">Логи пока пусты. Запустите проект, чтобы увидеть вывод сервера.</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- GUEST STEALTH VIEW (shown to Guests / Guest Preview on Stealth items ONLY) -->
+        <section class="guest-stealth-card" id="dialog-guest-stealth" hidden>
+          <div class="guest-stealth-head mono">
+            <span class="stealth-lock-pill">🔒 STEALTH · ЗАКРЫТАЯ ГИПОТЕЗА</span>
+            <span id="guest-stealth-collab" class="collab-pill" hidden>⇄ Коллаб</span>
+          </div>
+          <p class="guest-stealth-teaser" id="guest-stealth-teaser"></p>
+          <p class="guest-stealth-note">
+            Реальное название, внутренние механики и заметки автора зашифрованы в <code>vault.enc.json</code> и недоступны без ключа владельца.
+          </p>
+          <div class="guest-stealth-actions">
+            <button type="button" id="stealth-discuss-btn" class="btn-primary btn-compact">
+              Обсудить похожую идею с автором
+            </button>
+            <button type="button" id="stealth-unlock-btn" class="btn-secondary btn-compact">
+              🔒 Я владелец — расшифровать
+            </button>
+          </div>
+        </section>
+
+        <!-- GAP CHECKLIST + INLINE EDIT TRIGGER (Public / Owner) -->
+        <section class="checklist-box" id="dialog-checklist-section" aria-labelledby="checklist-heading">
+          <div class="checklist-top">
+            <h3 class="dialog-block-title" id="checklist-heading">Чек-лист пробелов</h3>
+            <div class="checklist-top-actions">
+              <button type="button" id="toggle-edit-btn" class="btn-primary btn-compact" hidden>
+                Дозаполнить / Редактировать
+              </button>
+              <button
+                type="button"
+                id="delete-project-btn"
+                class="btn-danger-outline btn-compact"
+                aria-description="Удалить идею или проект из сейфа владельца (двухшаговое подтверждение)"
+                hidden
+              >
+                Удалить
+              </button>
+            </div>
+          </div>
+          <ul id="dialog-checklist" class="checklist-items"></ul>
+        </section>
+
+        <!-- OWNER INLINE QUICK-EDIT FORM -->
+        <form id="inspector-edit-form" class="edit-form" hidden novalidate>
+          <div class="form-row form-row--two">
+            <label class="form-field">
+              <span class="form-label">Реальное название (для владельца) <span class="req-mark" aria-hidden="true">*</span></span>
+              <input
+                type="text"
+                id="edit-title"
+                name="title"
+                class="form-control"
+                required
+                minlength="2"
+                aria-invalid="false"
+              >
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Кодовое имя (для Стелс-режима)</span>
+              <input
+                type="text"
+                id="edit-codename"
+                name="codename"
+                class="form-control mono"
+                placeholder="Project Zeta"
+              >
+            </label>
+          </div>
+
+          <div class="form-row form-row--three">
+            <label class="form-field">
+              <span class="form-label">Стадия жизни</span>
+              <select id="edit-lifecycle" name="lifecycleStatus" class="form-control">
+                <option value="идея">Идея</option>
+                <option value="разгон">Разгон</option>
+                <option value="валидация">Валидация</option>
+                <option value="концепт">Концепт</option>
+                <option value="в работе">В работе</option>
+                <option value="запущен">Запущен</option>
+                <option value="архив">Архив</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Категория</span>
+              <select id="edit-category" name="category" class="form-control">
+                <option value="games">Игры</option>
+                <option value="ecommerce">E-commerce</option>
+                <option value="tools-media">Инструменты и медиа</option>
+                <option value="community">Комьюнити</option>
+                <option value="personal">Личное</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Видимость наружу</span>
+              <select id="edit-visibility" name="visibility" class="form-control">
+                <option value="public">Публичный (видят все)</option>
+                <option value="stealth">Стелс (только кодовое имя)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="form-field">
+            <span class="form-label">Публичный тизер (безопасен для гостей в Стелс-режиме)</span>
+            <textarea
+              id="edit-public-teaser"
+              name="publicTeaser"
+              class="form-control form-textarea"
+              rows="2"
+              placeholder="Нейтральное описание без спойлеров и реального названия…"
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Закрытое описание (видно ТОЛЬКО владельцу после расшифровки)</span>
+            <textarea
+              id="edit-private-notes"
+              name="privateNotes"
+              class="form-control form-textarea"
+              rows="2"
+              placeholder="Инсайты, экономика, честные заметки и риски…"
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label" id="edit-summary-label">Короткое описание / тезис</span>
+            <textarea
+              id="edit-summary"
+              name="summary"
+              class="form-control form-textarea"
+              rows="2"
+              placeholder="Опиши суть проекта в 1–2 предложениях…"
+            ></textarea>
+          </label>
+
+          <div class="form-row form-row--two">
+            <label class="form-field">
+              <span class="form-label">Ссылка на живой проект или архив</span>
+              <input
+                type="url"
+                id="edit-live-url"
+                name="liveUrl"
+                class="form-control"
+                placeholder="https://example.com"
+                aria-invalid="false"
+                data-error="edit-error"
+              >
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Участники / коллабораторы (через запятую)</span>
+              <input
+                type="text"
+                id="edit-collaborators"
+                name="collaborators"
+                class="form-control"
+                placeholder="@nikabargin, Вася"
+              >
+            </label>
+          </div>
+
+          <label class="form-field">
+            <span class="form-label">Ключевое решение и итог</span>
+            <input
+              type="text"
+              id="edit-outcome"
+              name="outcome"
+              class="form-control"
+              placeholder="Что сработало, какой главный вывод?"
+            >
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Ключевые механики (по одной на строку)</span>
+            <textarea
+              id="edit-mechanics"
+              name="mechanics"
+              class="form-control form-textarea"
+              rows="3"
+              placeholder="Каждая строка станет отдельным пунктом механик…"
+            ></textarea>
+          </label>
+
+          <p id="edit-error" class="form-error" role="alert" hidden></p>
+
+          <div class="edit-form-actions">
+            <button type="submit" class="btn-primary btn-compact">Сохранить в сейфе</button>
+            <button type="button" id="cancel-edit-btn" class="btn-secondary btn-compact">Отмена</button>
+            <span class="edit-save-hint">Сохраняется локально — затем нажми «Экспорт».</span>
+          </div>
+        </form>
+
+        <!-- READ VIEW (Public projects & Unlocked Owner view) -->
+        <div id="inspector-read-view" class="inspector-read-view">
+          <!-- Owner-only Closed Private Notes -->
+          <section id="dialog-private-notes-section" class="dialog-private-box" hidden>
+            <div class="dialog-private-head">
+              <h3 class="dialog-block-title">🔓 Закрытое описание (только владельцу)</h3>
+              <span class="mono dialog-private-tag">VAULT ONLY</span>
+            </div>
+            <p id="dialog-private-notes" class="dialog-private-text"></p>
+          </section>
+
+          <!-- Owner-only Public Teaser Preview -->
+          <section id="dialog-teaser-section" class="dialog-teaser-box" hidden>
+            <h3 class="dialog-block-title">Публичный тизер (как видят гости)</h3>
+            <p id="dialog-teaser-text" class="dialog-teaser-text"></p>
+          </section>
+
+          <p id="dialog-thesis" class="dialog-thesis"></p>
+
+          <section id="dialog-outcome-section" class="dialog-outcome-box" hidden>
+            <h3 class="dialog-block-title">Ключевое решение и итог</h3>
+            <p id="dialog-outcome" class="dialog-outcome-text"></p>
+          </section>
+
+          <section id="dialog-collabs-section" class="dialog-block" hidden>
+            <h3 class="dialog-block-title">Участники и коллаборация</h3>
+            <div id="dialog-collabs-list" class="reference-list"></div>
+          </section>
+
+          <ul id="dialog-tags" class="tag-list" aria-label="Теги проекта"></ul>
+
+          <section id="dialog-mechanics-section" class="dialog-block" hidden>
+            <h3 class="dialog-block-title">Ключевые механики</h3>
+            <ul id="dialog-mechanics-list" class="dialog-list"></ul>
+          </section>
+
+          <section id="dialog-references-section" class="dialog-block" hidden>
+            <h3 class="dialog-block-title">Референсы и ориентиры</h3>
+            <ul id="dialog-references-list" class="reference-list"></ul>
+          </section>
+
+          <section id="dialog-questions-section" class="dialog-block" hidden>
+            <h3 class="dialog-block-title">Вопросы на валидацию</h3>
+            <ul id="dialog-questions-list" class="dialog-list dialog-list--questions"></ul>
+          </section>
+
+          <section id="dialog-next-step-section" class="dialog-block" hidden>
+            <h3 class="dialog-block-title">Следующий шаг</h3>
+            <p id="dialog-next-step" class="dialog-next-step"></p>
+          </section>
+
+          <div class="dialog-source-box" id="dialog-source-box">
+            <div class="dialog-source-info">
+              <span class="dialog-source-label">Файл в инкубаторе</span>
+              <a id="dialog-source-link" class="dialog-source-path mono" href="../projects/REGISTRY.md">
+                projects/REGISTRY.md
+              </a>
+            </div>
+            <button type="button" id="dialog-copy-path" class="btn-secondary btn-compact">
+              Скопировать путь
+            </button>
+            <span id="copy-feedback" class="sr-only" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="dialog-prev" class="dialog-nav-btn">
+          <span class="dialog-nav-arrow" aria-hidden="true">←</span>
+          <span id="dialog-prev-label" class="dialog-nav-label">Предыдущий</span>
+        </button>
+        <span id="dialog-position" class="dialog-position mono" aria-live="polite">1 / 34</span>
+        <button type="button" id="dialog-next" class="dialog-nav-btn">
+          <span id="dialog-next-label" class="dialog-nav-label">Следующий</span>
+          <span class="dialog-nav-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 3: INQUIRY (CLIENT / JOIN CREATOR) ==================== -->
+  <dialog
+    id="inquiry-dialog"
+    class="lab-dialog"
+    closedby="any"
+    aria-labelledby="inquiry-dialog-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <h2 id="inquiry-dialog-title" class="dialog-heading-sm">Обратиться в Ready Labs</h2>
+          <p id="inquiry-dialog-sub" class="dialog-sub">Короткий бриф напрямую в Telegram — без менеджеров и лишней бюрократии.</p>
+        </div>
+
+        <button
+          type="button"
+          id="inquiry-close"
+          class="dialog-close"
+          aria-label="Закрыть окно обращения"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="dialog-tabs" id="inquiry-tabs" role="tablist" aria-label="Тип обращения">
+          <button
+            type="button"
+            role="tab"
+            id="inquiry-tab-client"
+            class="dialog-tab"
+            data-inquiry-mode="client"
+            aria-selected="true"
+          >
+            Заказать проект / задачу
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="inquiry-tab-creator"
+            class="dialog-tab"
+            data-inquiry-mode="creator"
+            aria-selected="false"
+          >
+            Стать креатором сети
+          </button>
+        </div>
+
+        <form id="inquiry-form" class="modal-form" novalidate>
+          <div class="form-row form-row--two">
+            <label class="form-field">
+              <span class="form-label" id="inquiry-target-label">Кому направить</span>
+              <select id="inquiry-target" name="target" class="form-control">
+                <option value="Ready Labs · вся сеть">Ready Labs · вся сеть</option>
+                <option value="@nikabargin · Узел #01">@nikabargin · Узел #01</option>
+                <option value="Lab #02 · Костя (скоро)">Lab #02 · Костя (скоро)</option>
+                <option value="Lab #03 · Даня (скоро)">Lab #03 · Даня (скоро)</option>
+                <option value="Lab #04 · Вася (скоро)">Lab #04 · Вася (скоро)</option>
+                <option value="Lab #05 · Оля (скоро)">Lab #05 · Оля (скоро)</option>
+                <option value="Lab #06 · Катя (скоро)">Lab #06 · Катя (скоро)</option>
+                <option value="Новый узел · Стать билдером сети">Новый узел · Стать билдером сети</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span class="form-label">Формат</span>
+              <select id="inquiry-format" name="format" class="form-control">
+                <option value="Цифровой (сайт / продукт / AI)">Цифровой (сайт / продукт / AI)</option>
+                <option value="Физический (крафт / объект / железо)">Физический (крафт / объект / железо)</option>
+                <option value="Гибрид (цифра + физический мир)">Гибрид (цифра + физический мир)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label for="inquiry-brief" class="form-label" id="inquiry-brief-label">
+              Суть задачи <span class="req-mark" aria-hidden="true">*</span>
+            </label>
+            <span id="inquiry-brief-hint" class="form-hint">Что хотим сделать, какой желаемый эффект или сроки?</span>
+            <textarea
+              id="inquiry-brief"
+              name="brief"
+              class="form-control form-textarea"
+              rows="3"
+              required
+              minlength="5"
+              aria-invalid="false"
+              aria-describedby="inquiry-brief-hint"
+              data-error="inquiry-brief-error"
+              placeholder="Например: нужен смелый промо-сайт или MVP AI-сервиса за 2–3 недели…"
+            ></textarea>
+            <p id="inquiry-brief-error" class="form-error" role="alert" hidden>
+              Напишите хотя бы 5 символов, чтобы бриф был содержательным.
+            </p>
+          </div>
+
+          <label class="form-field">
+            <span class="form-label">Как с тобой связаться <span class="form-opt">(Telegram / Email / портфолио)</span></span>
+            <input
+              type="text"
+              id="inquiry-contact"
+              name="contact"
+              class="form-control"
+              placeholder="@username или ссылка"
+            >
+          </label>
+
+          <div class="inquiry-preview-box">
+            <div class="inquiry-preview-head mono">
+              <span>ГОТОВЫЙ БРИФ ДЛЯ TELEGRAM</span>
+              <span id="inquiry-preview-status">@nikabargin</span>
+            </div>
+            <pre id="inquiry-preview-text" class="inquiry-preview-text mono"></pre>
+          </div>
+
+          <div class="dialog-footer dialog-footer--inline">
+            <button type="button" id="inquiry-copy-btn" class="btn-secondary btn-compact">
+              Скопировать бриф
+            </button>
+            <a
+              id="inquiry-tg-link"
+              class="btn-primary btn-compact"
+              href="https://t.me/nikabargin"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Отправить в Telegram ↗
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 4: ADD IDEA / MIGRATE PROJECT ==================== -->
+  <dialog
+    id="add-idea-dialog"
+    class="lab-dialog"
+    closedby="any"
+    aria-labelledby="add-idea-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <h2 id="add-idea-title" class="dialog-heading-sm">+ Добавить проект или идею</h2>
+          <p class="dialog-sub">Зафиксируй новую гипотезу или перенеси активный проект в Узел #01.</p>
+        </div>
+
+        <button
+          type="button"
+          id="add-idea-close"
+          class="dialog-close"
+          aria-label="Закрыть форму добавления проекта"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="add-idea-form" class="dialog-body modal-form" novalidate>
+        <div class="form-field">
+          <label for="idea-title-input" class="form-label">Реальное название <span class="req-mark" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="idea-title-input"
+            name="title"
+            class="form-control"
+            required
+            minlength="2"
+            maxlength="120"
+            aria-invalid="false"
+            data-error="idea-title-error"
+            placeholder="Например: ИИ-компас для поиска пет-проектов"
+            autocomplete="off"
+          >
+          <span id="idea-title-error" class="form-error" role="alert" hidden>Введите название (минимум 2 символа).</span>
+        </div>
+
+        <div class="form-row form-row--two">
+          <label class="form-field">
+            <span class="form-label">Стадия жизненного цикла</span>
+            <select id="idea-lifecycle-input" name="lifecycleStatus" class="form-control">
+              <option value="идея" selected>Идея (бэклог)</option>
+              <option value="разгон">Разгон (активно)</option>
+              <option value="валидация">Валидация</option>
+              <option value="концепт">Концепт</option>
+              <option value="в работе">В работе (в репо)</option>
+              <option value="запущен">Запущен (в стек)</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Категория</span>
+            <select id="idea-category-input" name="category" class="form-control">
+              <option value="games">Игры</option>
+              <option value="ecommerce">E-commerce</option>
+              <option value="tools-media" selected>Инструменты и медиа</option>
+              <option value="community">Комьюнити</option>
+              <option value="personal">Личное</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Privacy Toggle in Add Modal -->
+        <div class="privacy-toggle-bar privacy-toggle-bar--compact">
+          <div class="privacy-toggle-info">
+            <span class="privacy-toggle-title mono">Видимость наружу</span>
+            <span class="privacy-toggle-desc" id="add-privacy-desc">Стелс — гости увидят только кодовое имя и тизер</span>
+          </div>
+          <label class="switch-control" for="idea-stealth-switch">
+            <span class="switch-state-label mono" id="add-privacy-label">Стелс</span>
+            <input
+              type="checkbox"
+              switch
+              id="idea-stealth-switch"
+              class="native-switch"
+              role="switch"
+              checked
+            >
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span class="form-label">Кодовое имя <span class="form-opt">(автоподбор, если оставить пустым)</span></span>
+          <input
+            type="text"
+            id="idea-codename-input"
+            name="codename"
+            class="form-control mono"
+            placeholder="Например: Project Orion"
+            autocomplete="off"
+          >
+        </label>
+
+        <label class="form-field">
+          <span class="form-label">Публичный тизер <span class="form-opt">(безопасен для гостей)</span></span>
+          <textarea
+            id="idea-teaser-input"
+            name="publicTeaser"
+            class="form-control form-textarea"
+            rows="2"
+            placeholder="Нейтральное описание направления без раскрытия секрета…"
+          ></textarea>
+        </label>
+
+        <label class="form-field">
+          <span class="form-label">Закрытое описание <span class="form-opt">(только для владельца)</span></span>
+          <textarea
+            id="idea-private-input"
+            name="privateNotes"
+            class="form-control form-textarea"
+            rows="2"
+            placeholder="Настоящая боль, механика, ссылки на репо или риски…"
+          ></textarea>
+        </label>
+
+        <label class="form-checkbox">
+          <input type="checkbox" id="idea-priority-input" name="priority">
+          <span>Поднять в топ приоритета (пометить как фокусную задачу)</span>
+        </label>
+
+        <div class="dialog-footer dialog-footer--inline">
+          <button type="button" id="add-idea-cancel" class="btn-secondary btn-compact">Отмена</button>
+          <button type="submit" class="btn-primary btn-compact">Добавить в сейф</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 5: ABOUT PRODUCT BUILDER & READY LABS ==================== -->
+  <dialog
+    id="about-dialog"
+    class="lab-dialog lab-dialog--wide"
+    closedby="any"
+    aria-labelledby="about-dialog-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <h2 id="about-dialog-title" class="dialog-heading-sm">О продакте, подходе и Ready Labs</h2>
+          <p id="about-dialog-subtitle" class="dialog-sub">Узел #01 федерации Ready Labs и открытая мастерская 0→1 проектов</p>
+        </div>
+
+        <button
+          type="button"
+          id="about-close"
+          class="dialog-close"
+          aria-label="Закрыть окно «О себе»"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body about-body">
+        <div class="about-hero">
+          <figure class="about-figure">
+            <img
+              id="about-photo"
+              src="./assets/avatar.jpg"
+              alt="Портрет @nikabargin среди цветущей сакуры"
+              width="104"
+              height="104"
+              decoding="async"
+            >
+            <figcaption id="about-photo-caption" class="about-caption">
+              Я в сакуре смотрю на наш будущий проект
+            </figcaption>
+          </figure>
+
+          <div class="about-hero-meta">
+            <div class="about-hero-top">
+              <strong class="about-handle mono" id="about-handle">@nikabargin</strong>
+              <span class="role-badge" id="about-role">Product Builder · 0→1 и AI</span>
+            </div>
+            <p class="about-tagline" id="about-tagline">Делаю сайты. Привлекаю нужных людей.</p>
+            <div class="about-links" id="about-links"></div>
+          </div>
+        </div>
+
+        <section class="about-section about-section--prodlabs" id="about-prodlabs-section">
+          <h3 class="dialog-block-title" id="about-prodlabs-title">Зачем сеть Ready Labs</h3>
+          <div id="about-prodlabs-paragraphs" class="about-prose"></div>
+        </section>
+
+        <section class="about-section">
+          <h3 class="dialog-block-title" id="about-who-title">Кто я и как работаю</h3>
+          <div id="about-who-paragraphs" class="about-prose"></div>
+        </section>
+
+        <section class="about-section">
+          <h3 class="dialog-block-title" id="about-arsenal-title">Продуктовый арсенал</h3>
+          <ul id="about-arsenal-grid" class="arsenal-grid"></ul>
+        </section>
+
+        <section class="about-section about-section--lab">
+          <h3 class="dialog-block-title" id="about-why-title">Почему сайт выглядит как живая лаборатория</h3>
+          <div id="about-why-paragraphs" class="about-prose"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 6: EXPORT VAULT.PRIVATE.JSON ==================== -->
+  <dialog
+    id="export-dialog"
+    class="lab-dialog lab-dialog--wide"
+    closedby="any"
+    aria-labelledby="export-dialog-title"
+  >
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <h2 id="export-dialog-title" class="dialog-heading-sm">Экспорт приватного сейфа</h2>
+          <p class="dialog-sub">Сохрани правки, переключения приватности и новые проекты в <code>site/data/vault.private.json</code>.</p>
+        </div>
+
+        <button
+          type="button"
+          id="export-close"
+          class="dialog-close"
+          aria-label="Закрыть окно экспорта"
+        >
+          <span class="dialog-close-hint mono" aria-hidden="true">ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="export-status-box">
+          <p id="export-status-text" class="export-status-text"></p>
+          <p class="export-hint">
+            1. Положи скачанный файл в <code>site/data/vault.private.json</code> (НЕ публикуй его наружу!).<br>
+            2. Пересобери очищенную витрину и зашифрованный сейф одной командой:<br>
+            <code>PRODLABS_PASSPHRASE="твой-пароль" node site/sync-data.mjs</code>
+          </p>
+        </div>
+
+        <div class="export-actions">
+          <button type="button" id="download-json-btn" class="btn-primary btn-compact">
+            Скачать vault.private.json
+          </button>
+          <button type="button" id="copy-json-btn" class="btn-secondary btn-compact">
+            Скопировать JSON
+          </button>
+          <button type="button" id="reset-local-btn" class="btn-danger btn-compact" hidden>
+            Сбросить локальные правки
+          </button>
+        </div>
+
+        <div class="export-preview-wrap">
+          <div class="export-preview-head mono">
+            <span>site/data/vault.private.json (ПРИВАТНЫЙ ИСТОЧНИК)</span>
+            <span id="export-preview-meta">34 записи</span>
+          </div>
+          <pre id="export-json-preview" class="export-preview mono"></pre>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
