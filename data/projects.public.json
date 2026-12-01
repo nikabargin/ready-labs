@@ -2,17 +2,20 @@
   "meta": {
     "title": "Ready Labs // Админка лабораторий · Узел #01 @nikabargin",
     "version": "2.0.0",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-01",
     "feed": "public",
     "schema": "prodlabs-v2",
-    "deduplicationNote": "Повторяющаяся заметка из исходного реестра объединена в одну карточку (#14).",
+    "deduplicationNote": "Реестр Lab #01 структурирован по трём эшелонам: В продакшне, В работе и Идеи.",
     "counts": {
       "total": 34,
-      "public": 11,
-      "stealth": 23,
-      "stack": 14,
-      "momentum": 3,
-      "idea": 17,
+      "public": 15,
+      "stealth": 19,
+      "production": 7,
+      "work": 15,
+      "stack": 22,
+      "momentum": 4,
+      "idea": 8,
+      "ideasTotal": 12,
       "collab": 7
     },
     "tripleLock": {
@@ -166,11 +169,11 @@
     ],
     "livePulse": [
       {
-        "id": "pulse-local-launcher",
-        "date": "2026-11-28",
-        "tag": "Лаунчер",
-        "publicText": "Реестр расширен до 34 проектов (+6 активных веб-проектов под стелс-замком), подключён локальный лаунчер Ready Labs и открытые репо стека",
-        "text": "Реестр расширен до 34 проектов (+6 активных веб-проектов под стелс-замком), подключён локальный лаунчер Ready Labs и открытые репо стека"
+        "id": "pulse-catalog-restructure-dec",
+        "date": "2026-12-01",
+        "tag": "Реестр",
+        "publicText": "Реестр Lab #01 переведён на 3 эшелона и шкалу готовности: 7 в продакшне, 15 в работе и 12 идей (всего 34 проекта, 11 в 1-click лаунчере)",
+        "text": "Реестр Lab #01 переведён на 3 эшелона и шкалу готовности: 7 в продакшне, 15 в работе и 12 идей (всего 34 проекта, 11 в 1-click лаунчере)"
       },
       {
         "id": "pulse-triple-lock",
@@ -190,15 +193,8 @@
         "id": "pulse-priority-1",
         "date": "2026-11-28",
         "tag": "Разгон",
-        "publicText": "Приоритет #1 переведён в активный разгон: Генератор игр на основе поставленной задачи",
-        "text": "Приоритет #1 переведён в активный разгон: Генератор игр на основе поставленной задачи"
-      },
-      {
-        "id": "pulse-stack-audit",
-        "date": "2026-11-28",
-        "tag": "Стек",
-        "publicText": "Инвентаризировано 14 проектов стека и 20 продуктовых гипотез — радар пробелов открыт",
-        "text": "Инвентаризировано 14 проектов стека и 20 продуктовых гипотез — радар пробелов открыт"
+        "publicText": "В активном разгоне 4 идеи, включая Приоритет #1 («Генератор игр на основе поставленной задачи») и LOTS",
+        "text": "В активном разгоне 4 идеи, включая Приоритет #1 («Генератор игр на основе поставленной задачи») и LOTS"
       }
     ]
   },
@@ -255,7 +251,7 @@
       "whoTitle": "Кто я и как работаю",
       "whoParagraphs": [
         "Я продакт-строитель формата 0→1 (создание продукта с нуля до первых живых пользователей). Мне скучно делать безликие шаблонные сервисы — я собираю странные, своеобразные и полезные штуки: от интернет-магазинов и каталогов до браузерных игр, утилит и AI-инструментов.",
-        "Мой цикл похож на работу шеф-повара с умной кухней: сначала нахожу настоящую боль людей, быстро проверяю идею без лишнего кода, режу всё второстепенное до MLP (минимально любимой версии с одной цепляющей фишкой) и с помощью ИИ довожу до релиза. За плечами уже 8 запущенных веб- и e-commerce проектов, ещё 6 рабочих веб-приложений в активной сборке, а в разгоне и бэклоге — 20 продуктовых гипотез."
+        "Мой цикл похож на работу шеф-повара с умной кухней: сначала нахожу настоящую боль людей, быстро проверяю идею без лишнего кода, режу всё второстепенное до MLP (минимально любимой версии с одной цепляющей фишкой) и с помощью ИИ довожу до релиза. Сейчас в лаборатории 7 проектов в продакшне, 15 в активной работе и архиве на доработке, а ещё 12 продуктовых гипотез — в разгоне и бэклоге инкубатора."
       ],
       "prodLabsTitle": "Зачем сеть Ready Labs",
       "prodLabsParagraphs": [
@@ -304,66 +300,78 @@
   },
   "statuses": [
     {
-      "id": "stack",
-      "label": "Стек / Запущен",
-      "shortLabel": "Стек",
-      "description": "Реализованные и запущенные проекты из личного стека"
+      "id": "production",
+      "label": "В продакшне",
+      "shortLabel": "Продакшн",
+      "description": "Проекты в сети со своим доменом (готовые, под редизайн или к выгрузке кода)"
+    },
+    {
+      "id": "work",
+      "label": "В работе / Локально",
+      "shortLabel": "В работе",
+      "description": "Проекты в разработке, на локальном запуске, на паузе или в архиве под доработку"
     },
     {
       "id": "momentum",
-      "label": "Разгон",
-      "shortLabel": "В разгоне",
-      "description": "Идеи в активной проработке механик и гипотез"
+      "label": "Идея · Разгон",
+      "shortLabel": "Разгон",
+      "description": "Идеи в активной проработке механик и концепта"
     },
     {
       "id": "idea",
       "label": "Сырая идея",
-      "shortLabel": "Сырые",
-      "description": "Гипотезы в бэклоге инкубатора, ждут разбора"
+      "shortLabel": "Идея",
+      "description": "Гипотезы в бэклоге инкубатора"
     }
   ],
   "lifecycleStatuses": [
     {
-      "id": "идея",
-      "label": "Идея",
-      "deckStatus": "idea",
-      "description": "Сырая мысль в 1–2 строки в бэклоге инкубатора"
+      "id": "в проде",
+      "label": "В проде",
+      "deckStatus": "production",
+      "description": "Работает в сети со своим доменом"
+    },
+    {
+      "id": "ждет редизайна",
+      "label": "Ждёт редизайна",
+      "deckStatus": "production",
+      "description": "Работает в сети, ждёт обновления дизайна"
+    },
+    {
+      "id": "нужен код",
+      "label": "Нужен код",
+      "deckStatus": "production",
+      "description": "Работает в сети, нужно выдернуть актуальный код для редактуры"
+    },
+    {
+      "id": "в разработке",
+      "label": "В разработке",
+      "deckStatus": "work",
+      "description": "Активно пилится или запускается локально"
+    },
+    {
+      "id": "архив · доработка",
+      "label": "Архив · доработка",
+      "deckStatus": "work",
+      "description": "Готовый проект в архиве — нужно поправить и выложить заново"
+    },
+    {
+      "id": "на паузе",
+      "label": "На паузе",
+      "deckStatus": "work",
+      "description": "Временная пауза, сейчас нет активного движения — не запускать"
     },
     {
       "id": "разгон",
       "label": "Разгон",
       "deckStatus": "momentum",
-      "description": "Есть карточка с первыми механиками, инсайтами и референсами"
+      "description": "Идея в активном разгоне с первыми механиками и референсами"
     },
     {
-      "id": "валидация",
-      "label": "Валидация",
-      "deckStatus": "momentum",
-      "description": "Проверяем спрос и риски без кода (интервью, ручные тесты, мини-прототипы)"
-    },
-    {
-      "id": "концепт",
-      "label": "Концепт",
-      "deckStatus": "momentum",
-      "description": "Идея прошла проверку: ясны аудитория и границы MVP"
-    },
-    {
-      "id": "в работе",
-      "label": "В работе",
-      "deckStatus": "stack",
-      "description": "Проект живёт в отдельном репозитории, идёт активная разработка"
-    },
-    {
-      "id": "запущен",
-      "label": "Запущен",
-      "deckStatus": "stack",
-      "description": "Реализованный или опубликованный продукт"
-    },
-    {
-      "id": "архив",
-      "label": "Архив",
+      "id": "идея",
+      "label": "Идея",
       "deckStatus": "idea",
-      "description": "Осознанно закрыто или заморожено с зафиксированным выводом"
+      "description": "Сырая гипотеза в бэклоге инкубатора"
     }
   ],
   "categories": [
@@ -390,51 +398,30 @@
   ],
   "projects": [
     {
-      "id": "bbr-shop",
+      "id": "project-atlas",
+      "publicId": "project-atlas",
       "number": "01",
-      "visibility": "public",
+      "visibility": "stealth",
       "codename": "Project Atlas",
-      "title": "BBR Shop",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "title": "Project Atlas",
+      "status": "work",
+      "lifecycleStatus": "на паузе",
+      "progress": 70,
       "category": "ecommerce",
-      "isPlaceholder": false,
-      "liveUrl": "",
-      "outcome": "",
-      "summary": "Headless-витрина интернет-магазина BBR на Nuxt 4 (Vue 3, Nitro, Pinia, Tailwind 4, i18n) поверх WordPress/WooCommerce (WPGraphQL), СДЭК и RetailCRM.",
-      "thesis": "Флагманская e-commerce витрина обувного бренда BBR: быстрый SSR/headless-фронтенд на Nuxt 4 поверх WooCommerce через WPGraphQL с интеграциями доставки СДЭК и CRM-контура RetailCRM.",
-      "publicTeaser": "Реализованный headless e-commerce проект на Nuxt 4 поверх WooCommerce (WPGraphQL), СДЭК и RetailCRM из стека Node #01.",
+      "liveUrls": [],
+      "summary": "Закрытая headless e-commerce платформа нового поколения на паузе (70% готовности). Название, детали архитектуры и сроки релиза скрыты под стелс-замком.",
+      "thesis": "Закрытая headless e-commerce платформа нового поколения на паузе (70% готовности). Название, детали архитектуры и сроки релиза скрыты под стелс-замком.",
+      "publicTeaser": "Закрытая headless e-commerce платформа нового поколения на паузе (70% готовности). Название, детали архитектуры и сроки релиза скрыты под стелс-замком.",
       "tags": [
-        "стек",
-        "e-commerce",
-        "Nuxt 4",
-        "WPGraphQL"
+        "stealth",
+        "закрыто"
       ],
       "highlights": [
-        "Nuxt 4 + Nitro + Pinia",
-        "WPGraphQL поверх WooCommerce",
-        "СДЭК + RetailCRM"
+        "Стелс-режим",
+        "Тройной замок"
       ],
-      "mechanics": [
-        "Headless-архитектура: витрина на Nuxt 4 (Vue 3, Nitro, Pinia, Tailwind CSS v4, i18n) поверх WordPress/WooCommerce.",
-        "Загрузка каталога и витринных данных через WPGraphQL.",
-        "Интеграция логистики СДЭК и обработки заказов в RetailCRM."
-      ],
-      "references": [],
-      "validationQuestions": [
-        "Какие 2–3 продуктовых или дизайн-решения в headless-витрине дали наибольший рост конверсии?",
-        "Какие скриншоты и публичную ссылку стоит приложить в витрину после открытия релиза?",
-        "Какие переиспользуемые модули витрины стоит вынести в общие заготовки Prod Labs?"
-      ],
-      "nextStep": "Добавить ключевые метрики и финальные скриншоты кейса в projects/stack/README.md и привязать публичную ссылку после релиза.",
-      "sourceFile": "projects/stack/README.md",
-      "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
-      "collaborators": [
-        "@nikabargin"
-      ],
       "isCollab": false,
-      "publicId": "bbr-shop",
       "tripleLock": {
         "protected": true,
         "proofId": "2026-11-28_incubator-snapshot_v1",
@@ -448,7 +435,8 @@
         "otsStatus": "confirmed-btc",
         "otsStatusLabel": "Bitcoin блок #977917",
         "btcBlockHeight": 977917
-      }
+      },
+      "isPlaceholder": false
     },
     {
       "id": "lots",
@@ -456,27 +444,44 @@
       "visibility": "public",
       "codename": "Project Beacon",
       "title": "LOTS",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "status": "momentum",
+      "lifecycleStatus": "разгон",
       "category": "ecommerce",
-      "isPlaceholder": true,
+      "isPlaceholder": false,
       "liveUrl": "",
       "outcome": "",
-      "summary": "Проект из личного стека. Подробное описание кейса в разработке — ждёт разбора в инкубаторе.",
-      "thesis": "Проект из личного стека. Карточка ждёт заполнения: контекст запуска, механика продукта, ключевые выводы и визуальные материалы.",
-      "publicTeaser": "Реализованный e-commerce проект из стека Node #01. Контекст запуска и ключевые выводы готовятся к публикации.",
+      "summary": "Идея в разгоне про хендмейд как искусство: штучные авторские артефакты, культурные дропы и музейная архивация. Планируется отдельный новый репозиторий.",
+      "thesis": "Переосмысление хендмейда как современного искусства и коллекционного объекта: вместо привычного маркетплейса ручной работы — провокационные пронумерованные дропы и бережная цифровая архивация артефактов.",
+      "publicTeaser": "Идея в активном разгоне: хендмейд как искусство, формат культурных дропов и архивация артефактов.",
       "tags": [
-        "стек",
+        "разгон",
+        "хендмейд",
+        "арт-дропы",
         "e-commerce"
       ],
-      "mechanics": [],
-      "references": [],
-      "validationQuestions": [
-        "В чём главная суть LOTS и чем проект отличался от обычной витрины?",
-        "Какие гипотезы подтвердились на практике, а что пришлось поменять?",
-        "Какие наработки LOTS стоит переиспользовать в новых e-commerce экспериментах инкубатора?"
+      "mechanics": [
+        "Подача штучных изделий ручной работы как культурных артефактов и пронумерованных лотов.",
+        "Событийный формат ограниченных дропов в духе MSCHF.",
+        "Цифровое архивирование истории, материалов и происхождения каждого артефакта в духе DIGITIZATION.wiki."
       ],
-      "nextStep": "Зафиксировать суть кейса в projects/stack/README.md и перенести тезис в site/data/vault.private.json.",
+      "references": [
+        {
+          "title": "MSCHF",
+          "url": "https://mschf.com/",
+          "note": "Дропы, культурный провокационный арт-формат"
+        },
+        {
+          "title": "DIGITIZATION.wiki",
+          "url": "https://www.digitization.wiki/",
+          "note": "Референс подачи и архивирования артефактов"
+        }
+      ],
+      "validationQuestions": [
+        "Какой первый пронумерованный лот лучше всего раскроет хендмейд как искусство?",
+        "Как объединить провокацию дропа (MSCHF) с музейной документацией (DIGITIZATION.wiki)?",
+        "Какой минимальный каркас нового репозитория нужен для первого живого дропа?"
+      ],
+      "nextStep": "Собрать концепт первого арт-дропа, зафиксировать структуру архива артефактов и завести отдельный репозиторий.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -484,6 +489,13 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 15,
+      "liveUrls": [],
+      "highlights": [
+        "Хендмейд как искусство",
+        "Референс: MSCHF",
+        "Референс: DIGITIZATION.wiki"
+      ],
       "publicId": "lots",
       "tripleLock": {
         "protected": true,
@@ -501,33 +513,42 @@
       }
     },
     {
-      "id": "portfolio-black-ed-ivgroup-volk",
+      "id": "bbr-black-ed",
       "number": "03",
       "visibility": "public",
-      "codename": "Project Chrome",
-      "title": "Портфолио (Black Ed. IVgroup, VOLK)",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
-      "category": "tools-media",
-      "isPlaceholder": true,
+      "codename": "Project Obsidian",
+      "title": "BBR Black Ed.",
+      "status": "work",
+      "lifecycleStatus": "архив · доработка",
+      "progress": 50,
+      "category": "ecommerce",
+      "isPlaceholder": false,
       "liveUrl": "",
+      "liveUrls": [],
       "outcome": "",
-      "summary": "Проект из личного стека. Подробное описание кейса в разработке — ждёт разбора в инкубаторе.",
-      "thesis": "Серия портфолио-проектов (Black Ed. IVgroup, VOLK) из личного стека. Описание и разбор визуальных решений будут добавлены после инвентаризации кейсов.",
-      "publicTeaser": "Серия реализованных веб-витрин и портфолио из стека Node #01. Инвентаризация ссылок и визуалов в процессе.",
+      "summary": "Готовая e-commerce витрина лимитированной линейки BBR Black Edition — сейчас в архиве, ждёт точечной доработки и повторной публикации.",
+      "thesis": "Самостоятельный веб-проект для капсульной линейки BBR Black Ed. Готовый сайт сейчас заархивирован; запланирована ревизия, правки и повторный релиз в сеть.",
+      "publicTeaser": "Готовая e-commerce витрина BBR Black Ed. в архиве: запланирована доработка и повторная публикация.",
       "tags": [
-        "стек",
-        "портфолио",
+        "архив",
+        "доработка",
+        "e-commerce",
         "витрина"
       ],
-      "mechanics": [],
+      "highlights": [
+        "Капсула Black Edition",
+        "Архив · доработка",
+        "Готовность 50%"
+      ],
+      "mechanics": [
+        "Акцентная промо-витрина для лимитированной линейки BBR Black Ed."
+      ],
       "references": [],
       "validationQuestions": [
-        "Что объединяет эти проекты — визуальный стиль, подача или формат сборки?",
-        "Какие приёмы из этих портфолио стоит перенести в текущую лабораторию?",
-        "Есть ли живые ссылки или архивные скриншоты для публикации?"
+        "Какие визуальные и контентные правки критичны перед повторным выкладыванием?",
+        "На какой домен или поддомен выложить обновлённую витрину?"
       ],
-      "nextStep": "Собрать ссылки и тезисы по Black Ed. IVgroup и VOLK в projects/stack/README.md.",
+      "nextStep": "Поднять архив BBR Black Ed., внести правки и выложить проект заново в продакшн.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -535,7 +556,7 @@
         "@nikabargin"
       ],
       "isCollab": false,
-      "publicId": "portfolio-black-ed-ivgroup-volk",
+      "publicId": "bbr-black-ed",
       "tripleLock": {
         "protected": true,
         "proofId": "2026-11-28_incubator-snapshot_v1",
@@ -552,33 +573,157 @@
       }
     },
     {
-      "id": "im-s-vasey",
+      "id": "volk",
       "number": "04",
       "visibility": "public",
-      "codename": "Project Foundry",
-      "title": "ИМы с Васей",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "codename": "Project Lupus",
+      "title": "VOLK",
+      "status": "work",
+      "lifecycleStatus": "архив · доработка",
+      "progress": 50,
       "category": "ecommerce",
-      "isPlaceholder": true,
+      "isPlaceholder": false,
       "liveUrl": "",
+      "liveUrls": [],
+      "repoUrl": "https://github.com/nikabargin/volk",
       "outcome": "",
-      "summary": "Проект из личного стека. Подробное описание кейса в разработке — ждёт разбора в инкубаторе.",
-      "thesis": "Совместные интернет-магазины из личного стека проектов. Разбор состава работ, роли и результатов ждёт заполнения в карточке стека.",
-      "publicTeaser": "Серия совместных e-commerce запусков в коллаборации. Разбор ролей и уроков готовится к публикации.",
+      "summary": "Готовый e-commerce проект VOLK — сейчас заархивирован, требует ревизии, точечных правок и повторного выкладывания в сеть.",
+      "thesis": "Самостоятельный веб-проект VOLK с собственным репозиторием (github.com/nikabargin/volk). Был реализован и убран в архив; сейчас запланированы правки и повторный деплой.",
+      "publicTeaser": "Готовый e-commerce проект VOLK из архива: запланирована доработка и повторная публикация.",
       "tags": [
-        "стек",
+        "архив",
+        "доработка",
         "e-commerce",
-        "коллаборация"
+        "витрина"
       ],
-      "mechanics": [],
+      "highlights": [
+        "Репо github.com/nikabargin/volk",
+        "Архив · доработка",
+        "Готовность 50%"
+      ],
+      "mechanics": [
+        "Авторская e-commerce витрина VOLK на базе собственного репозитория."
+      ],
       "references": [],
       "validationQuestions": [
-        "Какие именно магазины вошли в эту серию запусков?",
-        "Как распределялись задачи в команде и что дало наибольший опыт?",
-        "Какие типовые грабли e-commerce удалось пройти и вынести как урок?"
+        "Что нужно обновить в вёрстке и сборке VOLK перед повторной публикацией?",
+        "Оставлять прежний стек или переупаковать витрину в лёгкую статику?"
       ],
-      "nextStep": "Выделить 1–2 показательных кейса из серии и описать их в projects/stack/README.md.",
+      "nextStep": "Открыть репозиторий volk, поправить замечания и выложить проект заново.",
+      "sourceFile": "projects/stack/README.md",
+      "sourceHref": "../projects/stack/README.md",
+      "owner": "@nikabargin",
+      "collaborators": [
+        "@nikabargin"
+      ],
+      "isCollab": false,
+      "publicId": "volk",
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      }
+    },
+    {
+      "id": "iv-group",
+      "number": "05",
+      "visibility": "public",
+      "codename": "Project Pillar",
+      "title": "IV-group",
+      "status": "work",
+      "lifecycleStatus": "архив · доработка",
+      "progress": 50,
+      "category": "ecommerce",
+      "isPlaceholder": false,
+      "liveUrl": "",
+      "liveUrls": [],
+      "outcome": "",
+      "summary": "Готовый коммерческий веб-проект IV-group — сейчас находится в архиве, ждёт правок и повторного выкладывания в сеть.",
+      "thesis": "Коммерческая веб-витрина IV-group: реализованный ранее проект был отправлен в архив и сейчас ждёт ревизии, правок и повторной публикации.",
+      "publicTeaser": "Готовый e-commerce проект IV-group из архива: запланирована доработка и повторный релиз.",
+      "tags": [
+        "архив",
+        "доработка",
+        "e-commerce",
+        "витрина"
+      ],
+      "highlights": [
+        "Коммерческая витрина",
+        "Архив · доработка",
+        "Готовность 50%"
+      ],
+      "mechanics": [
+        "Коммерческий сайт IV-group с каталогом направлений и точкой входа для заявок."
+      ],
+      "references": [],
+      "validationQuestions": [
+        "Какие блоки и данные IV-group нужно актуализировать перед повторным релизом?",
+        "Куда задеплоить обновлённую версию витрины?"
+      ],
+      "nextStep": "Поднять архив IV-group, внести правки и выложить обновлённую версию в сеть.",
+      "sourceFile": "projects/stack/README.md",
+      "sourceHref": "../projects/stack/README.md",
+      "owner": "@nikabargin",
+      "collaborators": [
+        "@nikabargin"
+      ],
+      "isCollab": false,
+      "publicId": "iv-group",
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      }
+    },
+    {
+      "id": "readyengine",
+      "number": "06",
+      "visibility": "public",
+      "codename": "Project Foundry",
+      "title": "ReadyEngine",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "category": "ecommerce",
+      "isPlaceholder": false,
+      "liveUrl": "",
+      "outcome": "",
+      "summary": "Совместный с Васей движок для интернет-магазинов — отдельная разработка на финальной прямой (80% готовности), публичная ссылка добавится позже.",
+      "thesis": "Собственный модульный движок ReadyEngine для запуска быстрых интернет-магазинов, который разрабатывается отдельно совместно с Васей. Текущая готовность — 80%, публичная ссылка на демо и релиз появится позже.",
+      "publicTeaser": "Совместный с Васей движок для интернет-магазинов (80% готовности): отдельная разработка, публичная ссылка добавится позже.",
+      "tags": [
+        "в разработке",
+        "e-commerce",
+        "движок",
+        "коллаборация"
+      ],
+      "mechanics": [
+        "Модульное ядро для быстрой сборки интернет-магазинов: витрина, каталог, карточка товара и корзина.",
+        "Переиспользуемые коннекторы и конфиги под разные бренды и сценарии доставки."
+      ],
+      "references": [],
+      "validationQuestions": [
+        "Какие 20% задач остались до первого публичного релиза ReadyEngine?",
+        "Какой магазин станет первой показательной витриной на движке?"
+      ],
+      "nextStep": "Довести оставшиеся 20% ядра ReadyEngine совместно с Васей и добавить публичную ссылку.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -589,7 +734,14 @@
       "isCollab": true,
       "collabLabel": "Совместно с Васей",
       "publicCollabLabel": "Совместно с Васей",
-      "publicId": "im-s-vasey",
+      "progress": 80,
+      "liveUrls": [],
+      "highlights": [
+        "Совместно с Васей",
+        "Движок для ИМ",
+        "Готовность 80%"
+      ],
+      "publicId": "readyengine",
       "tripleLock": {
         "protected": true,
         "proofId": "2026-11-28_incubator-snapshot_v1",
@@ -607,28 +759,28 @@
     },
     {
       "id": "bbr-blog-landings",
-      "number": "05",
+      "number": "07",
       "visibility": "public",
       "codename": "Project Meridian",
-      "title": "BBR блог, Лендинги кроссы / лето / распродажа",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "title": "BBR Кроссовки",
+      "status": "production",
+      "lifecycleStatus": "в проде",
       "category": "ecommerce",
       "isPlaceholder": false,
-      "liveUrl": "",
-      "outcome": "",
-      "summary": "Контентное направление и продуктовые промо-лендинги BBR (кроссовки, лето, распродажа): data-driven карточки моделей, PhotoSwipe-галерея и 4-размерная оптимизация WebP (Vue 3 + TypeScript + Vite + Tailwind CSS v4).",
-      "thesis": "Контентный контур и серия продуктовых промо-лендингов для обувного бренда BBR, включая лендинг натуральных кроссовок и кед с data-driven карточками моделей, лёгкой галереей PhotoSwipe и многоразмерной оптимизацией графики WebP.",
-      "publicTeaser": "Контентный раздел и продуктовые сезонные промо-лендинги BBR на Vue 3, TypeScript, Vite и Tailwind CSS v4.",
+      "liveUrl": "https://kross.bbrfactory.com/",
+      "outcome": "Работает в продакшне на kross.bbrfactory.com.",
+      "summary": "Живой промо-сайт натуральных кроссовок и кед BBR (kross.bbrfactory.com): data-driven карточки моделей, галерея PhotoSwipe и 4-размерная оптимизация WebP (Vue 3 + TypeScript + Vite + Tailwind CSS v4).",
+      "thesis": "Готовый продакшн-сайт направления кроссовок обувного бренда BBR (kross.bbrfactory.com) на Vue 3, TypeScript, Vite и Tailwind CSS v4 с data-driven карточками моделей, галереей PhotoSwipe и оптимизацией WebP.",
+      "publicTeaser": "Живой продакшн-сайт BBR Кроссовки (kross.bbrfactory.com) на Vue 3, TypeScript, Vite и Tailwind CSS v4.",
       "tags": [
-        "стек",
-        "лендинги",
+        "в проде",
+        "e-commerce",
         "Vue 3",
         "Vite"
       ],
       "highlights": [
+        "kross.bbrfactory.com",
         "Vue 3 + TypeScript + Vite",
-        "Data-driven карточки моделей",
         "PhotoSwipe + 4x WebP"
       ],
       "mechanics": [
@@ -642,7 +794,7 @@
         "Какой из лендингов получился самым сильным по подаче и структуре?",
         "Что из опыта быстрых промо-страниц полезно для MVP-тестов новых идей?"
       ],
-      "nextStep": "Зафиксировать короткий разбор серии лендингов и блога в projects/stack/README.md и добавить публичную ссылку.",
+      "nextStep": "Поддерживать актуальность модельного ряда и сезонных предложений на kross.bbrfactory.com.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -650,6 +802,14 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 100,
+      "liveUrls": [
+        {
+          "label": "kross.bbrfactory.com",
+          "url": "https://kross.bbrfactory.com/"
+        }
+      ],
+      "repoUrl": "https://github.com/nikabargin/bbrkross",
       "publicId": "bbr-blog-landings",
       "tripleLock": {
         "protected": true,
@@ -668,30 +828,30 @@
     },
     {
       "id": "albom-kozh",
-      "number": "06",
+      "number": "08",
       "visibility": "public",
       "codename": "Project Texture",
-      "title": "Альбом кож",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "title": "BBR Альбом кож",
+      "status": "production",
+      "lifecycleStatus": "нужен код",
       "category": "ecommerce",
       "isPlaceholder": false,
-      "liveUrl": "https://bbralbum.com",
+      "liveUrl": "https://bbralbum.com/",
       "repoUrl": "https://github.com/nikabargin/bbralbum",
-      "outcome": "",
-      "summary": "Цифровой каталог образцов кожи и фактур для выбора материалов онлайн: админка с drag-and-drop сортировкой, лайтбоксом и ленивой загрузкой фото (Ruby on Rails 6).",
-      "thesis": "Цифровой каталог образцов натуральной кожи и фактур (bbralbum.com) на Ruby on Rails 6 — переносит физическую палитру материалов в удобный веб-альбом с крупным просмотром и быстрой сортировкой позиций в админке.",
-      "publicTeaser": "Цифровой каталог материалов и фактур на Ruby on Rails 6 с админкой, drag-and-drop сортировкой и лайтбоксом (открытое репо на GitHub).",
+      "outcome": "Работает в продакшне на bbralbum.com; требуется выгрузка актуального кода.",
+      "summary": "Живой цифровой каталог образцов натуральной кожи и фактур BBR (bbralbum.com) на Ruby on Rails 6. Работает в сети — нужно выдернуть актуальный код проекта для последующей редактуры.",
+      "thesis": "Цифровой каталог образцов натуральной кожи и фактур (bbralbum.com) на Ruby on Rails 6: переносит физическую палитру материалов в удобный веб-альбом с крупным просмотром и админкой. Сайт в продакшне, следующая задача — выдернуть актуальный код для редактуры.",
+      "publicTeaser": "Живой цифровой каталог кожи и фактур BBR Альбом кож (bbralbum.com) на Ruby on Rails 6 — в сети, нужно выдернуть код для редактуры.",
       "tags": [
-        "стек",
+        "в проде",
+        "нужен код",
         "каталог",
-        "Ruby on Rails",
-        "open-source"
+        "Ruby on Rails"
       ],
       "highlights": [
         "bbralbum.com",
-        "Ruby on Rails 6 + ActiveStorage",
-        "Drag-and-drop сортировка + Lightbox"
+        "Нужно выдернуть код",
+        "Ruby on Rails 6"
       ],
       "mechanics": [
         "Веб-каталог образцов кожи и фактур (/catalog) с крупным просмотром через SimpleLightbox и ленивой загрузкой Lozad.",
@@ -706,7 +866,7 @@
         "Какие детали фотосъёмки и интерфейса лучше всего передают фактуру материала онлайн?",
         "Стоит ли добавить архивные скриншоты витрины в карточку кейса?"
       ],
-      "nextStep": "Добавить 2–3 скриншота каталога и короткий итог по внедрению в projects/stack/README.md.",
+      "nextStep": "Выдернуть актуальный код проекта для последующей редактуры.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -714,6 +874,13 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 90,
+      "liveUrls": [
+        {
+          "label": "bbralbum.com",
+          "url": "https://bbralbum.com/"
+        }
+      ],
       "publicId": "albom-kozh",
       "tripleLock": {
         "protected": true,
@@ -732,45 +899,41 @@
     },
     {
       "id": "sait-kastoma",
-      "number": "07",
+      "number": "09",
       "visibility": "public",
       "codename": "Project Atelier",
-      "title": "Сайт Кастома",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
+      "title": "BBR Custom",
+      "status": "production",
+      "lifecycleStatus": "ждет редизайна",
       "category": "ecommerce",
       "isPlaceholder": false,
-      "liveUrl": "https://woman.bbrfactory.com",
-      "repoUrl": "https://github.com/nikabargin/woman",
-      "outcome": "",
-      "summary": "Витрина индивидуального пошива женской обуви по меркам BBR (woman.bbrfactory.com): каталог моделей, процесс заказа, гарантии и админка с сортировкой на Ruby on Rails.",
-      "thesis": "Веб-витрина кастомного направления «WOMAN — Пошив женской обуви по вашим меркам» (woman.bbrfactory.com): объясняет путь индивидуального заказа, показывает каталог и закрывает возражения по посадке и гарантиям.",
-      "publicTeaser": "Веб-витрина индивидуального пошива женской обуви по меркам на Ruby on Rails (открытое репо на GitHub).",
+      "liveUrl": "https://bbrfactory.com/",
+      "outcome": "Работает в продакшне на bbrfactory.com; запланирован редизайн.",
+      "summary": "Живой сайт кастомного пошива обуви BBR Custom (bbrfactory.com): каталог моделей, процесс заказа по меркам и гарантии. Работает в сети и ждёт редизайна.",
+      "thesis": "Веб-витрина индивидуального кастомного пошива BBR Custom (bbrfactory.com): объясняет путь заказа по меркам, показывает каталог и закрывает возражения по посадке. Стабильно работает в продакшне, следующий шаг — редизайн.",
+      "publicTeaser": "Живой сайт кастомного пошива BBR Custom (bbrfactory.com) — работает в сети и ждёт редизайна.",
       "tags": [
-        "стек",
+        "в проде",
+        "редизайн",
         "кастом",
-        "Ruby on Rails",
-        "open-source"
+        "e-commerce"
       ],
       "highlights": [
-        "woman.bbrfactory.com",
+        "bbrfactory.com",
         "Пошив по меркам",
-        "Ruby on Rails + ActiveStorage"
+        "Ждёт редизайна"
       ],
       "mechanics": [
-        "Полный информационный контур кастомного заказа: /catalog, /about, /how (как снять мерки и оформить пошив) и /garanty.",
-        "Управление витриной и порядком моделей через админку на Ruby on Rails (Devise + ActiveStorage).",
-        "Презентация изделий и этапов ремесленного пошива с плавными переходами AOS."
+        "Полный информационный контур кастомного заказа: каталог, процесс снятия мерок, условия и гарантии.",
+        "Презентация индивидуального пошива и приём заявок на bbrfactory.com."
       ],
-      "references": [
-        "https://github.com/nikabargin/woman"
-      ],
+      "references": [],
       "validationQuestions": [
         "Что оказалось самым важным в объяснении процесса снятия мерок онлайн?",
         "Какие блоки страницы /how и /garanty лучше всего снимали сомнения перед заявкой?",
         "Какие скриншоты и цифры по заявкам стоит приложить в итоговый кейс?"
       ],
-      "nextStep": "Описать ключевые UX-выводы по пути до заявки и приложить скриншоты в projects/stack/README.md.",
+      "nextStep": "Провести редизайн сайта кастома bbrfactory.com.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -778,6 +941,13 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 85,
+      "liveUrls": [
+        {
+          "label": "bbrfactory.com",
+          "url": "https://bbrfactory.com/"
+        }
+      ],
       "publicId": "sait-kastoma",
       "tripleLock": {
         "protected": true,
@@ -796,31 +966,34 @@
     },
     {
       "id": "katya",
-      "number": "08",
+      "number": "10",
       "visibility": "public",
       "codename": "Project Solis",
-      "title": "Катя",
-      "status": "stack",
-      "lifecycleStatus": "запущен",
-      "category": "personal",
-      "isPlaceholder": true,
+      "title": "Интернет-магазин Кати",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "category": "ecommerce",
+      "isPlaceholder": false,
       "liveUrl": "",
       "outcome": "",
-      "summary": "Проект из личного стека. Подробное описание кейса в разработке — ждёт разбора в инкубаторе.",
-      "thesis": "Персональный проект из личного стека. Подробности формата и итогов пока не заполнены — ждёт короткого описания в инкубаторе.",
-      "publicTeaser": "Персональный веб-проект из стека Node #01. Формат и итоги готовятся к оформлению в витрине.",
+      "summary": "Интернет-магазин Кати — совместный e-commerce проект, который прямо сейчас находится в разработке (45%).",
+      "thesis": "Интернет-магазин Кати прямо сейчас в активной разработке: собираем структуру витрины, подачу ассортимента и удобный сценарий заказа.",
+      "publicTeaser": "Интернет-магазин Кати — совместный e-commerce проект прямо сейчас в разработке (45%).",
       "tags": [
-        "стек",
-        "личное"
+        "в разработке",
+        "e-commerce",
+        "коллаборация"
       ],
-      "mechanics": [],
+      "mechanics": [
+        "Витрина и каталог изделий с простым сценарием оформления заказа."
+      ],
       "references": [],
       "validationQuestions": [
         "Что это за проект по формату — сайт, бренд-витрина или сервис?",
         "Есть ли у проекта продолжение среди других инициатив лаборатории?",
         "Что стоит показать в публичном портфолио?"
       ],
-      "nextStep": "Уточнить формат кейса и статус публичности в projects/stack/README.md.",
+      "nextStep": "Собрать рабочий прототип витрины и довести интернет-магазин до тестового релиза.",
       "sourceFile": "projects/stack/README.md",
       "sourceHref": "../projects/stack/README.md",
       "owner": "@nikabargin",
@@ -829,8 +1002,15 @@
         "Катя"
       ],
       "isCollab": true,
-      "collabLabel": "Персональный проект с Катей",
-      "publicCollabLabel": "Персональная коллаборация",
+      "collabLabel": "Совместно с Катей",
+      "publicCollabLabel": "Совместно с Катей",
+      "progress": 45,
+      "liveUrls": [],
+      "highlights": [
+        "Совместно с Катей",
+        "В разработке сейчас",
+        "Готовность 45%"
+      ],
       "publicId": "katya",
       "tripleLock": {
         "protected": true,
@@ -848,8 +1028,205 @@
       }
     },
     {
+      "id": "sveryatel-snimatel",
+      "number": "11",
+      "visibility": "public",
+      "codename": "Project Caliper",
+      "title": "Сверятель и Сниматель",
+      "status": "production",
+      "lifecycleStatus": "в проде",
+      "progress": 100,
+      "category": "tools-media",
+      "isPlaceholder": false,
+      "liveUrl": "https://meter.bbrfactory.com/",
+      "liveUrls": [
+        {
+          "label": "Сниматель · meter.bbrfactory.com",
+          "url": "https://meter.bbrfactory.com/"
+        },
+        {
+          "label": "Сверятель · checker.bbrfactory.com",
+          "url": "https://checker.bbrfactory.com/"
+        }
+      ],
+      "outcome": "Оба веб-инструмента работают в продакшне на отдельных доменах.",
+      "summary": "Связка из двух живых веб-инструментов в продакшне: Сниматель (meter.bbrfactory.com) для снятия мерок и Сверятель (checker.bbrfactory.com) для сверки и проверки параметров.",
+      "thesis": "Два связанных прикладных веб-инструмента в продакшне: Сниматель (meter.bbrfactory.com) ведёт пользователя через точное снятие мерок, а Сверятель (checker.bbrfactory.com) проверяет и сопоставляет данные перед запуском в работу.",
+      "publicTeaser": "Два живых веб-инструмента в продакшне: Сниматель (meter.bbrfactory.com) и Сверятель (checker.bbrfactory.com).",
+      "tags": [
+        "в проде",
+        "инструменты",
+        "мерки",
+        "веб-сервис"
+      ],
+      "highlights": [
+        "meter.bbrfactory.com",
+        "checker.bbrfactory.com",
+        "Готовность 100%"
+      ],
+      "mechanics": [
+        "Сниматель (meter.bbrfactory.com): пошаговый веб-инструмент для точного снятия мерок.",
+        "Сверятель (checker.bbrfactory.com): проверка и сверка параметров для исключения ошибок."
+      ],
+      "references": [],
+      "validationQuestions": [
+        "Какие сценарии в Снимателе и Сверятеле сильнее всего снижают ошибки в измерениях?"
+      ],
+      "nextStep": "Поддерживать стабильную работу обоих доменов и при необходимости развивать общую связку.",
+      "sourceFile": "projects/stack/README.md",
+      "sourceHref": "../projects/stack/README.md",
+      "owner": "@nikabargin",
+      "collaborators": [
+        "@nikabargin"
+      ],
+      "isCollab": false,
+      "publicId": "sveryatel-snimatel",
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      }
+    },
+    {
+      "id": "bbr-shop-live",
+      "number": "12",
+      "visibility": "public",
+      "codename": "Project Flagship",
+      "title": "Интернет-магазин BBR Shop",
+      "status": "production",
+      "lifecycleStatus": "в проде",
+      "progress": 100,
+      "category": "ecommerce",
+      "isPlaceholder": false,
+      "liveUrl": "https://shop.bbrfactory.com/",
+      "liveUrls": [
+        {
+          "label": "shop.bbrfactory.com",
+          "url": "https://shop.bbrfactory.com/"
+        }
+      ],
+      "outcome": "Готовый работающий интернет-магазин BBR Shop в продакшне.",
+      "summary": "Готовый работающий интернет-магазин BBR Shop в продакшне (shop.bbrfactory.com): полный каталог обуви, карточки моделей и оформление заказов.",
+      "thesis": "Действующий продакшн интернет-магазин BBR Shop на домене shop.bbrfactory.com — основной онлайн-канал продаж обувного бренда.",
+      "publicTeaser": "Готовый работающий интернет-магазин BBR Shop в продакшне (shop.bbrfactory.com).",
+      "tags": [
+        "в проде",
+        "e-commerce",
+        "магазин",
+        "продакшн"
+      ],
+      "highlights": [
+        "shop.bbrfactory.com",
+        "Работает в продакшне",
+        "Готовность 100%"
+      ],
+      "mechanics": [
+        "Полный e-commerce цикл: витрина, каталог, подбор размера и оформление заказа на shop.bbrfactory.com."
+      ],
+      "references": [],
+      "validationQuestions": [
+        "Какие улучшения витрины и чекаута дают максимальный эффект в продакшне?"
+      ],
+      "nextStep": "Поддерживать стабильную работу и актуальный каталог на shop.bbrfactory.com.",
+      "sourceFile": "projects/stack/README.md",
+      "sourceHref": "../projects/stack/README.md",
+      "owner": "@nikabargin",
+      "collaborators": [
+        "@nikabargin"
+      ],
+      "isCollab": false,
+      "publicId": "bbr-shop-live",
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      }
+    },
+    {
+      "id": "shmelev-wed",
+      "number": "13",
+      "visibility": "public",
+      "codename": "Project Union",
+      "title": "Shmelev Wed.",
+      "status": "production",
+      "lifecycleStatus": "в проде",
+      "progress": 100,
+      "category": "community",
+      "isPlaceholder": false,
+      "liveUrl": "https://shmelevwedding.ru/",
+      "liveUrls": [
+        {
+          "label": "shmelevwedding.ru",
+          "url": "https://shmelevwedding.ru/"
+        }
+      ],
+      "outcome": "Готовый свадебный сайт-проект работает в сети на shmelevwedding.ru.",
+      "summary": "Готовый работающий свадебный сайт-проект в продакшне (shmelevwedding.ru) — авторское цифровое приглашение и навигация для гостей.",
+      "thesis": "Индивидуальный свадебный веб-проект Shmelev Wed. (shmelevwedding.ru): атмосферная подача события, программа дня и удобные ответы для гостей в одном живом сайте.",
+      "publicTeaser": "Готовый работающий свадебный сайт-проект Shmelev Wed. в продакшне (shmelevwedding.ru).",
+      "tags": [
+        "в проде",
+        "ивент",
+        "сайт",
+        "продакшн"
+      ],
+      "highlights": [
+        "shmelevwedding.ru",
+        "Событийный спецпроект",
+        "Готовность 100%"
+      ],
+      "mechanics": [
+        "Авторский одностраничный сайт-приглашение с программой, локацией и сценариями для гостей."
+      ],
+      "references": [],
+      "validationQuestions": [
+        "Какие удачные блоки и решения из Shmelev Wed. стоит переиспользовать в будущих событийных проектах?"
+      ],
+      "nextStep": "Использовать Shmelev Wed. как референс-кейс для будущих событийных спецпроектов.",
+      "sourceFile": "projects/stack/README.md",
+      "sourceHref": "../projects/stack/README.md",
+      "owner": "@nikabargin",
+      "collaborators": [
+        "@nikabargin"
+      ],
+      "isCollab": false,
+      "publicId": "shmelev-wed",
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      }
+    },
+    {
       "id": "generator-igr-pod-zadachu",
-      "number": "09",
+      "number": "14",
       "visibility": "public",
       "codename": "Project Orbit",
       "title": "Генератор игр на основе поставленной задачи",
@@ -895,6 +1272,8 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 30,
+      "liveUrls": [],
       "publicId": "generator-igr-pod-zadachu",
       "tripleLock": {
         "protected": true,
@@ -913,7 +1292,7 @@
     },
     {
       "id": "appka-pro-trenyu",
-      "number": "10",
+      "number": "15",
       "visibility": "public",
       "codename": "Project Kinetic",
       "title": "Аппка про треню",
@@ -963,6 +1342,8 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 20,
+      "liveUrls": [],
       "publicId": "appka-pro-trenyu",
       "tripleLock": {
         "protected": true,
@@ -981,7 +1362,7 @@
     },
     {
       "id": "igra-dlya-izucheniya-yazykov",
-      "number": "11",
+      "number": "16",
       "visibility": "public",
       "codename": "Project Village",
       "title": "Игра для изучения языков",
@@ -1031,6 +1412,8 @@
         "@nikabargin"
       ],
       "isCollab": false,
+      "progress": 20,
+      "liveUrls": [],
       "publicId": "igra-dlya-izucheniya-yazykov",
       "tripleLock": {
         "protected": true,
@@ -1050,13 +1433,15 @@
     {
       "id": "project-alpha",
       "publicId": "project-alpha",
-      "number": "12",
+      "number": "17",
       "visibility": "stealth",
       "codename": "Project Alpha",
       "title": "Project Alpha",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "ecommerce",
+      "liveUrls": [],
       "summary": "Закрытый e-commerce эксперимент в инкубаторе: нестандартная витрина и пересборка опыта прошлых запусков. Детали скрыты до выхода из стелс-режима.",
       "thesis": "Закрытый e-commerce эксперимент в инкубаторе: нестандартная витрина и пересборка опыта прошлых запусков. Детали скрыты до выхода из стелс-режима.",
       "publicTeaser": "Закрытый e-commerce эксперимент в инкубаторе: нестандартная витрина и пересборка опыта прошлых запусков. Детали скрыты до выхода из стелс-режима.",
@@ -1090,13 +1475,15 @@
     {
       "id": "project-beta",
       "publicId": "project-beta",
-      "number": "13",
+      "number": "18",
       "visibility": "stealth",
       "codename": "Project Beta",
       "title": "Project Beta",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 5,
       "category": "games",
+      "liveUrls": [],
       "summary": "Закрытый полигон интерактивных механик: серия коротких веб-экспериментов в духе пронумерованных дропов. Детали под стелс-замком.",
       "thesis": "Закрытый полигон интерактивных механик: серия коротких веб-экспериментов в духе пронумерованных дропов. Детали под стелс-замком.",
       "publicTeaser": "Закрытый полигон интерактивных механик: серия коротких веб-экспериментов в духе пронумерованных дропов. Детали под стелс-замком.",
@@ -1127,171 +1514,17 @@
       "isPlaceholder": true
     },
     {
-      "id": "project-gamma",
-      "publicId": "project-gamma",
-      "number": "14",
-      "visibility": "stealth",
-      "codename": "Project Gamma",
-      "title": "Project Gamma",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "games",
-      "summary": "Стелс-гипотеза в категории интерактивных форматов для живых компаний. Концепция проходит первичную сборку в инкубаторе.",
-      "thesis": "Стелс-гипотеза в категории интерактивных форматов для живых компаний. Концепция проходит первичную сборку в инкубаторе.",
-      "publicTeaser": "Стелс-гипотеза в категории интерактивных форматов для живых компаний. Концепция проходит первичную сборку в инкубаторе.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
-      "id": "project-delta",
-      "publicId": "project-delta",
-      "number": "15",
-      "visibility": "stealth",
-      "codename": "Project Delta",
-      "title": "Project Delta",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "games",
-      "summary": "Закрытый эксперимент на стыке геймдизайна и освоения сложных навыков. Название и механики скрыты под Тройным замком.",
-      "thesis": "Закрытый эксперимент на стыке геймдизайна и освоения сложных навыков. Название и механики скрыты под Тройным замком.",
-      "publicTeaser": "Закрытый эксперимент на стыке геймдизайна и освоения сложных навыков. Название и механики скрыты под Тройным замком.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
-      "id": "project-epsilon",
-      "publicId": "project-epsilon",
-      "number": "16",
-      "visibility": "stealth",
-      "codename": "Project Epsilon",
-      "title": "Project Epsilon",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "games",
-      "summary": "Стелс-концепт про сочетание офлайн-активности и цифровых правил. Находится на стадии закрытой проработки.",
-      "thesis": "Стелс-концепт про сочетание офлайн-активности и цифровых правил. Находится на стадии закрытой проработки.",
-      "publicTeaser": "Стелс-концепт про сочетание офлайн-активности и цифровых правил. Находится на стадии закрытой проработки.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
-      "id": "project-sigma",
-      "publicId": "project-sigma",
-      "number": "17",
-      "visibility": "stealth",
-      "codename": "Project Sigma",
-      "title": "Project Sigma",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "tools-media",
-      "summary": "Закрытая концепция цифрового инструмента доверия и репутации. Механика держится в стелс-режиме до первичной валидации.",
-      "thesis": "Закрытая концепция цифрового инструмента доверия и репутации. Механика держится в стелс-режиме до первичной валидации.",
-      "publicTeaser": "Закрытая концепция цифрового инструмента доверия и репутации. Механика держится в стелс-режиме до первичной валидации.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
       "id": "project-theta",
       "publicId": "project-theta",
-      "number": "18",
+      "number": "19",
       "visibility": "stealth",
       "codename": "Project Theta",
       "title": "Project Theta",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "community",
+      "liveUrls": [],
       "summary": "Закрытый комьюнити-эксперимент про новые форматы живого общения между людьми. Подробности скрыты в сейфе инкубатора.",
       "thesis": "Закрытый комьюнити-эксперимент про новые форматы живого общения между людьми. Подробности скрыты в сейфе инкубатора.",
       "publicTeaser": "Закрытый комьюнити-эксперимент про новые форматы живого общения между людьми. Подробности скрыты в сейфе инкубатора.",
@@ -1322,93 +1555,17 @@
       "isPlaceholder": true
     },
     {
-      "id": "project-kappa",
-      "publicId": "project-kappa",
-      "number": "19",
-      "visibility": "stealth",
-      "codename": "Project Kappa",
-      "title": "Project Kappa",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "tools-media",
-      "summary": "Стелс-проект на стыке авторской курации, интерактивной визуализации и локального опыта. Детали скрыты до выхода пилота.",
-      "thesis": "Стелс-проект на стыке авторской курации, интерактивной визуализации и локального опыта. Детали скрыты до выхода пилота.",
-      "publicTeaser": "Стелс-проект на стыке авторской курации, интерактивной визуализации и локального опыта. Детали скрыты до выхода пилота.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
-      "id": "project-zeta",
-      "publicId": "project-zeta",
-      "number": "20",
-      "visibility": "stealth",
-      "codename": "Project Zeta",
-      "title": "Project Zeta",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "tools-media",
-      "summary": "Провокационный стелс-инструмент на стыке рынка задач и честных правил без корпоративного шума. Реальное название и механики скрыты под Тройным замком.",
-      "thesis": "Провокационный стелс-инструмент на стыке рынка задач и честных правил без корпоративного шума. Реальное название и механики скрыты под Тройным замком.",
-      "publicTeaser": "Провокационный стелс-инструмент на стыке рынка задач и честных правил без корпоративного шума. Реальное название и механики скрыты под Тройным замком.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
       "id": "project-lambda",
       "publicId": "project-lambda",
-      "number": "21",
+      "number": "20",
       "visibility": "stealth",
       "codename": "Project Lambda",
       "title": "Project Lambda",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "community",
+      "liveUrls": [],
       "summary": "Закрытый событийный интерактив для частного живого мероприятия. Полигон для проверки механик на реальных гостях.",
       "thesis": "Закрытый событийный интерактив для частного живого мероприятия. Полигон для проверки механик на реальных гостях.",
       "publicTeaser": "Закрытый событийный интерактив для частного живого мероприятия. Полигон для проверки механик на реальных гостях.",
@@ -1442,13 +1599,15 @@
     {
       "id": "project-mu",
       "publicId": "project-mu",
-      "number": "22",
+      "number": "21",
       "visibility": "stealth",
       "codename": "Project Mu",
       "title": "Project Mu",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "community",
+      "liveUrls": [],
       "summary": "Второй закрытый событийный эксперимент в серии живых интерактивов. Подробности и формат скрыты под стелс-режимом.",
       "thesis": "Второй закрытый событийный эксперимент в серии живых интерактивов. Подробности и формат скрыты под стелс-режимом.",
       "publicTeaser": "Второй закрытый событийный эксперимент в серии живых интерактивов. Подробности и формат скрыты под стелс-режимом.",
@@ -1482,13 +1641,15 @@
     {
       "id": "project-nova",
       "publicId": "project-nova",
-      "number": "23",
+      "number": "22",
       "visibility": "stealth",
       "codename": "Project Nova",
       "title": "Project Nova",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "tools-media",
+      "liveUrls": [],
       "summary": "Закрытый совместный медиа-формат в разработке внутри сети. Тематика, гости и пилот скрыты до анонса.",
       "thesis": "Закрытый совместный медиа-формат в разработке внутри сети. Тематика, гости и пилот скрыты до анонса.",
       "publicTeaser": "Закрытый совместный медиа-формат в разработке внутри сети. Тематика, гости и пилот скрыты до анонса.",
@@ -1520,54 +1681,17 @@
       "publicCollabLabel": "Коллаборация (2 участника)"
     },
     {
-      "id": "project-omicron",
-      "publicId": "project-omicron",
-      "number": "24",
-      "visibility": "stealth",
-      "codename": "Project Omicron",
-      "title": "Project Omicron",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "tools-media",
-      "summary": "Стелс-идея в нише прикладных инструментов и профессионального контента. Формат (медиа или тренажёр) уточняется в закрытом контуре.",
-      "thesis": "Стелс-идея в нише прикладных инструментов и профессионального контента. Формат (медиа или тренажёр) уточняется в закрытом контуре.",
-      "publicTeaser": "Стелс-идея в нише прикладных инструментов и профессионального контента. Формат (медиа или тренажёр) уточняется в закрытом контуре.",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
       "id": "project-pi",
       "publicId": "project-pi",
-      "number": "25",
+      "number": "23",
       "visibility": "stealth",
       "codename": "Project Pi",
       "title": "Project Pi",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "personal",
+      "liveUrls": [],
       "summary": "Закрытый проект на стыке физического крафта, сторителлинга и цифровой витрины. Детали скрыты в стелс-режиме.",
       "thesis": "Закрытый проект на стыке физического крафта, сторителлинга и цифровой витрины. Детали скрыты в стелс-режиме.",
       "publicTeaser": "Закрытый проект на стыке физического крафта, сторителлинга и цифровой витрины. Детали скрыты в стелс-режиме.",
@@ -1601,13 +1725,15 @@
     {
       "id": "project-rho",
       "publicId": "project-rho",
-      "number": "26",
+      "number": "24",
       "visibility": "stealth",
       "codename": "Project Rho",
       "title": "Project Rho",
       "status": "idea",
       "lifecycleStatus": "идея",
+      "progress": 10,
       "category": "personal",
+      "liveUrls": [],
       "summary": "Закрытый личный инструмент для самонаблюдения и осмысленного ритма без перегруженной бюрократии. Внутренние заметки под замком.",
       "thesis": "Закрытый личный инструмент для самонаблюдения и осмысленного ритма без перегруженной бюрократии. Внутренние заметки под замком.",
       "publicTeaser": "Закрытый личный инструмент для самонаблюдения и осмысленного ритма без перегруженной бюрократии. Внутренние заметки под замком.",
@@ -1640,13 +1766,15 @@
     {
       "id": "project-tau",
       "publicId": "project-tau",
-      "number": "27",
+      "number": "25",
       "visibility": "stealth",
       "codename": "Project Tau",
       "title": "Project Tau",
-      "status": "idea",
-      "lifecycleStatus": "идея",
+      "status": "production",
+      "lifecycleStatus": "в проде",
+      "progress": 100,
       "category": "personal",
+      "liveUrls": [],
       "summary": "Закрытый мета-проект про эволюцию личной цифровой витрины и рабочего пульта креатора.",
       "thesis": "Закрытый мета-проект про эволюцию личной цифровой витрины и рабочего пульта креатора.",
       "publicTeaser": "Закрытый мета-проект про эволюцию личной цифровой витрины и рабочего пульта креатора.",
@@ -1677,54 +1805,17 @@
       "isPlaceholder": false
     },
     {
-      "id": "project-omega",
-      "publicId": "project-omega",
-      "number": "28",
-      "visibility": "stealth",
-      "codename": "Project Omega",
-      "title": "Project Omega",
-      "status": "idea",
-      "lifecycleStatus": "идея",
-      "category": "community",
-      "summary": "Закрытый локальный микро-дроп для комьюнити: быстрый визуальный эксперимент формата «от идеи до релиза за пару вечеров».",
-      "thesis": "Закрытый локальный микро-дроп для комьюнити: быстрый визуальный эксперимент формата «от идеи до релиза за пару вечеров».",
-      "publicTeaser": "Закрытый локальный микро-дроп для комьюнити: быстрый визуальный эксперимент формата «от идеи до релиза за пару вечеров».",
-      "tags": [
-        "stealth",
-        "закрыто"
-      ],
-      "highlights": [
-        "Стелс-режим",
-        "Тройной замок"
-      ],
-      "owner": "@nikabargin",
-      "isCollab": false,
-      "tripleLock": {
-        "protected": true,
-        "proofId": "2026-11-28_incubator-snapshot_v1",
-        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
-        "snapshotSha256Short": "41f5b79a…4a53",
-        "sshSigned": true,
-        "sshFormat": "ssh-ed25519",
-        "rfc3161Utc": "2026-11-28T08:41:13Z",
-        "rfc3161DateShort": "28.11",
-        "rfc3161Provider": "FreeTSA",
-        "otsStatus": "confirmed-btc",
-        "otsStatusLabel": "Bitcoin блок #977917",
-        "btcBlockHeight": 977917
-      },
-      "isPlaceholder": true
-    },
-    {
       "id": "project-command",
       "publicId": "project-command",
-      "number": "29",
+      "number": "26",
       "visibility": "stealth",
       "codename": "Project Command",
       "title": "Project Command",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 85,
       "category": "tools-media",
+      "liveUrls": [],
       "summary": "Закрытый внутренний веб-пульт для управления задачами, командой, контентом и базой знаний с ИИ-ассистентом. Реальное название и доступ скрыты под стелс-замком.",
       "thesis": "Закрытый внутренний веб-пульт для управления задачами, командой, контентом и базой знаний с ИИ-ассистентом. Реальное название и доступ скрыты под стелс-замком.",
       "publicTeaser": "Закрытый внутренний веб-пульт для управления задачами, командой, контентом и базой знаний с ИИ-ассистентом. Реальное название и доступ скрыты под стелс-замком.",
@@ -1757,13 +1848,15 @@
     {
       "id": "project-signal",
       "publicId": "project-signal",
-      "number": "30",
+      "number": "27",
       "visibility": "stealth",
       "codename": "Project Signal",
       "title": "Project Signal",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 80,
       "category": "tools-media",
+      "liveUrls": [],
       "summary": "Закрытый аналитический веб-кабинет для маркетинга в соцсетях: система светофоров, приоритизация гипотез и управленческая сводка.",
       "thesis": "Закрытый аналитический веб-кабинет для маркетинга в соцсетях: система светофоров, приоритизация гипотез и управленческая сводка.",
       "publicTeaser": "Закрытый аналитический веб-кабинет для маркетинга в соцсетях: система светофоров, приоритизация гипотез и управленческая сводка.",
@@ -1796,13 +1889,15 @@
     {
       "id": "project-hearth",
       "publicId": "project-hearth",
-      "number": "31",
+      "number": "28",
       "visibility": "stealth",
       "codename": "Project Hearth",
       "title": "Project Hearth",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 80,
       "category": "personal",
+      "liveUrls": [],
       "summary": "Закрытое персональное веб-приложение про глубокий фокус на одной главной задаче с мягким таймером и генеративным визуалом.",
       "thesis": "Закрытое персональное веб-приложение про глубокий фокус на одной главной задаче с мягким таймером и генеративным визуалом.",
       "publicTeaser": "Закрытое персональное веб-приложение про глубокий фокус на одной главной задаче с мягким таймером и генеративным визуалом.",
@@ -1835,13 +1930,15 @@
     {
       "id": "project-pulse",
       "publicId": "project-pulse",
-      "number": "32",
+      "number": "29",
       "visibility": "stealth",
       "codename": "Project Pulse",
       "title": "Project Pulse",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 75,
       "category": "tools-media",
+      "liveUrls": [],
       "summary": "Закрытый агрегатор и календарь локальных событий с автоматическим сбором источников, дедупликацией и подпиской .ics.",
       "thesis": "Закрытый агрегатор и календарь локальных событий с автоматическим сбором источников, дедупликацией и подпиской .ics.",
       "publicTeaser": "Закрытый агрегатор и календарь локальных событий с автоматическим сбором источников, дедупликацией и подпиской .ics.",
@@ -1874,13 +1971,15 @@
     {
       "id": "project-lantern",
       "publicId": "project-lantern",
-      "number": "33",
+      "number": "30",
       "visibility": "stealth",
       "codename": "Project Lantern",
       "title": "Project Lantern",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 85,
       "category": "personal",
+      "liveUrls": [],
       "summary": "Закрытый атмосферный одноэкранный веб-кабинет с пиксель-арт сценой, живой погодой и генеративным Web Audio звуком.",
       "thesis": "Закрытый атмосферный одноэкранный веб-кабинет с пиксель-арт сценой, живой погодой и генеративным Web Audio звуком.",
       "publicTeaser": "Закрытый атмосферный одноэкранный веб-кабинет с пиксель-арт сценой, живой погодой и генеративным Web Audio звуком.",
@@ -1913,16 +2012,141 @@
     {
       "id": "project-compass",
       "publicId": "project-compass",
-      "number": "34",
+      "number": "31",
       "visibility": "stealth",
       "codename": "Project Compass",
       "title": "Project Compass",
-      "status": "stack",
-      "lifecycleStatus": "в работе",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 70,
       "category": "tools-media",
+      "liveUrls": [],
       "summary": "Закрытый интерактивный учебный атлас со схемами, наглядными картами и браузерным симулятором процессов.",
       "thesis": "Закрытый интерактивный учебный атлас со схемами, наглядными картами и браузерным симулятором процессов.",
       "publicTeaser": "Закрытый интерактивный учебный атлас со схемами, наглядными картами и браузерным симулятором процессов.",
+      "tags": [
+        "stealth",
+        "закрыто"
+      ],
+      "highlights": [
+        "Стелс-режим",
+        "Тройной замок"
+      ],
+      "owner": "@nikabargin",
+      "isCollab": false,
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      },
+      "isPlaceholder": false
+    },
+    {
+      "id": "project-archive",
+      "publicId": "project-archive",
+      "number": "32",
+      "visibility": "stealth",
+      "codename": "Project Archive",
+      "title": "Project Archive",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 80,
+      "category": "tools-media",
+      "liveUrls": [],
+      "summary": "Закрытый персональный каталог-дашборд для спокойного учёта любимых медиа, онгоингов и личных заметок без алгоритмических лент.",
+      "thesis": "Закрытый персональный каталог-дашборд для спокойного учёта любимых медиа, онгоингов и личных заметок без алгоритмических лент.",
+      "publicTeaser": "Закрытый персональный каталог-дашборд для спокойного учёта любимых медиа, онгоингов и личных заметок без алгоритмических лент.",
+      "tags": [
+        "stealth",
+        "закрыто"
+      ],
+      "highlights": [
+        "Стелс-режим",
+        "Тройной замок"
+      ],
+      "owner": "@nikabargin",
+      "isCollab": false,
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      },
+      "isPlaceholder": false
+    },
+    {
+      "id": "project-mint",
+      "publicId": "project-mint",
+      "number": "33",
+      "visibility": "stealth",
+      "codename": "Project Mint",
+      "title": "Project Mint",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 85,
+      "category": "personal",
+      "liveUrls": [],
+      "summary": "Закрытая персональная финансовая утилита-калькулятор с ироничной подачей, календарём крупных трат и мгновенным пересчётом.",
+      "thesis": "Закрытая персональная финансовая утилита-калькулятор с ироничной подачей, календарём крупных трат и мгновенным пересчётом.",
+      "publicTeaser": "Закрытая персональная финансовая утилита-калькулятор с ироничной подачей, календарём крупных трат и мгновенным пересчётом.",
+      "tags": [
+        "stealth",
+        "закрыто"
+      ],
+      "highlights": [
+        "Стелс-режим",
+        "Тройной замок"
+      ],
+      "owner": "@nikabargin",
+      "isCollab": false,
+      "tripleLock": {
+        "protected": true,
+        "proofId": "2026-11-28_incubator-snapshot_v1",
+        "snapshotSha256": "41f5b79ab08515e3637c91a5a1e2224848720fcfc0a23ed5221200413f6b4a53",
+        "snapshotSha256Short": "41f5b79a…4a53",
+        "sshSigned": true,
+        "sshFormat": "ssh-ed25519",
+        "rfc3161Utc": "2026-11-28T08:41:13Z",
+        "rfc3161DateShort": "28.11",
+        "rfc3161Provider": "FreeTSA",
+        "otsStatus": "confirmed-btc",
+        "otsStatusLabel": "Bitcoin блок #977917",
+        "btcBlockHeight": 977917
+      },
+      "isPlaceholder": false
+    },
+    {
+      "id": "project-vital",
+      "publicId": "project-vital",
+      "number": "34",
+      "visibility": "stealth",
+      "codename": "Project Vital",
+      "title": "Project Vital",
+      "status": "work",
+      "lifecycleStatus": "в разработке",
+      "progress": 75,
+      "category": "personal",
+      "liveUrls": [],
+      "summary": "Закрытый персональный пульт-дашборд здоровья и энергии по шести осям с локальным хранением данных и нулём внешних зависимостей.",
+      "thesis": "Закрытый персональный пульт-дашборд здоровья и энергии по шести осям с локальным хранением данных и нулём внешних зависимостей.",
+      "publicTeaser": "Закрытый персональный пульт-дашборд здоровья и энергии по шести осям с локальным хранением данных и нулём внешних зависимостей.",
       "tags": [
         "stealth",
         "закрыто"

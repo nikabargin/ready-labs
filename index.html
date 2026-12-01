@@ -197,16 +197,16 @@
             </div>
             <ul class="pulse-feed" id="hero-pulse-feed" role="list">
               <li class="pulse-feed-item">
+                <span class="pulse-feed-tag mono">Реестр</span>
+                <p>Реестр Lab #01 переведён на 3 эшелона и шкалу готовности: 7 в продакшне, 15 в работе и 12 идей (всего 34 проекта, 11 в 1-click лаунчере).</p>
+              </li>
+              <li class="pulse-feed-item">
                 <span class="pulse-feed-tag mono">Тройной замок</span>
-                <p>Снимок сети подтверждён в Bitcoin-блоке #977917 (SSH ed25519 + RFC 3161 FreeTSA).</p>
+                <p>Тройной замок 2026-11-28_incubator-snapshot_v1 подтверждён в Bitcoin-блоке #977917 (SSH ed25519 + RFC 3161 FreeTSA + BTC OTS).</p>
               </li>
               <li class="pulse-feed-item">
-                <span class="pulse-feed-tag mono">Разгон</span>
-                <p>Приоритет #1 в активной сборке: Генератор игр на основе поставленной задачи.</p>
-              </li>
-              <li class="pulse-feed-item">
-                <span class="pulse-feed-tag mono">Сеть</span>
-                <p>LAB #01 (@nikabargin) в прямом эфире; ещё 5 узлов (Костя, Даня, Вася, Оля, Катя) готовятся к выходу.</p>
+                <span class="pulse-feed-tag mono">Ready Labs</span>
+                <p>Запущена сеть Ready Labs · Lab #01 (@nikabargin) кипит сейчас, ещё 5 лабораторий (Костя, Даня, Вася, Оля, Катя) в сборке.</p>
               </li>
             </ul>
             <div class="pulse-card-foot mono" id="hero-lock-stamp">
@@ -218,16 +218,20 @@
 
         <dl class="hero-telemetry" aria-label="Живые показатели Ready Labs">
           <div class="telemetry-cell">
-            <dt class="mono">Проектов в Lab #01</dt>
+            <dt class="mono">Всего</dt>
             <dd class="tabular" id="stat-total">34</dd>
           </div>
           <div class="telemetry-cell">
-            <dt class="mono">В стеке и разгоне</dt>
-            <dd class="tabular" id="stat-active">14 + 3</dd>
+            <dt class="mono">В продакшне</dt>
+            <dd class="tabular" id="stat-production">7</dd>
           </div>
           <div class="telemetry-cell">
-            <dt class="mono">Под стелс-замком</dt>
-            <dd class="tabular" id="stat-stealth">23</dd>
+            <dt class="mono">В работе</dt>
+            <dd class="tabular" id="stat-work">15</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt class="mono">Стелс</dt>
+            <dd class="tabular" id="stat-stealth">19</dd>
           </div>
           <div class="telemetry-cell telemetry-cell--accent">
             <dt class="mono">Bitcoin OpenTimestamps</dt>
@@ -299,7 +303,7 @@
             <p>
               Обычные студии показывают причёсанный архив двухлетней давности. В Ready Labs каждый
               участник ведёт живую мастерскую — как узел Никиты <span class="mono">@nikabargin</span>:
-              видно, что уже запущено, что прямо сейчас в разгоне и что закрыто под стелс-замком.
+              видно, что уже в продакшне, что прямо сейчас в работе и что закрыто под стелс-замком.
               Это стандарт личной лаборатории каждого билдера сети.
             </p>
           </li>
@@ -433,8 +437,8 @@
             </div>
 
             <p class="lab-desc">
-              Собираю странные, своеобразные и полезные продукты: от headless e-commerce и каталогов
-              до игр и AI-инструментов. Весь стек, разгон и стелс-слоты видны в реальном времени.
+              Собираю странные, своеобразные и полезные продукты: от e-commerce и каталогов
+              до игр и AI-инструментов. Проекты в продакшне, в работе и под стелс-замком видны в реальном времени.
             </p>
 
             <ul class="tag-list" role="list">
@@ -449,16 +453,16 @@
                 <dd class="tabular">34</dd>
               </div>
               <div>
-                <dt>В стеке</dt>
-                <dd class="tabular">14</dd>
+                <dt>В продакшне</dt>
+                <dd class="tabular">7</dd>
               </div>
               <div>
-                <dt>Разгон</dt>
-                <dd class="tabular">3</dd>
+                <dt>В работе</dt>
+                <dd class="tabular">15</dd>
               </div>
               <div>
                 <dt>Стелс</dt>
-                <dd class="tabular">23</dd>
+                <dd class="tabular">19</dd>
               </div>
             </dl>
 
@@ -1093,8 +1097,8 @@
             <span class="section-index mono">07 // ИЗ ПУЛЬСА ЛАБОРАТОРИЙ</span>
             <h2 class="section-title">Не презентация прошлого года — живой срез из Lab #01</h2>
             <p class="section-lead">
-              Карточки подтягиваются прямо из публичного слепка сети. Открытые проекты показаны со
-              стеком, а закрытые — строго под стелс-кодом: точно так же бережно защищаем и идеи клиентов.
+              Карточки подтягиваются прямо из публичного слепка сети. Открытые проекты показаны с
+              прогрессом и живыми ссылками, а закрытые — строго под стелс-кодом: точно так же бережно защищаем и идеи клиентов.
             </p>
           </div>
           <a class="btn btn--outline section-head-cta" href="./lab.html#lab" id="showcase-all-link">
@@ -1106,85 +1110,241 @@
           <!-- Динамически гидратируется из window.__PRODLABS_PUBLIC__.projects -->
           <article class="project-card reveal">
             <div class="project-card-top mono">
-              <span class="project-badge project-badge--stack">Запущен · Стек</span>
-              <span class="project-num">#01</span>
+              <span class="project-badge project-badge--production">В продакшне</span>
+              <span class="project-num">#12</span>
             </div>
-            <h3>BBR Shop</h3>
+            <h3>Интернет-магазин BBR Shop</h3>
             <p>
-              Headless-витрина интернет-магазина BBR на Nuxt 4 (Vue 3, Nitro, Pinia, Tailwind 4, i18n)
-              поверх WordPress/WooCommerce (WPGraphQL), СДЭК и RetailCRM.
+              Готовый работающий интернет-магазин BBR Shop в продакшне (shop.bbrfactory.com):
+              полный каталог обуви, карточки моделей и оформление заказов.
             </p>
-            <ul class="tag-list" role="list">
-              <li>Nuxt 4</li>
-              <li>WPGraphQL</li>
-              <li>СДЭК + RetailCRM</li>
-            </ul>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">100%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 100%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 100%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>Работает в продакшне</li>
+                <li>e-commerce</li>
+                <li>магазин</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://shop.bbrfactory.com/" target="_blank" rel="noopener noreferrer">shop.bbrfactory.com ↗</a>
+              </div>
+            </div>
           </article>
 
           <article class="project-card reveal">
             <div class="project-card-top mono">
-              <span class="project-badge project-badge--stack">Запущен · Open-Source</span>
-              <span class="project-num">#06</span>
-            </div>
-            <h3>Альбом кож</h3>
-            <p>
-              Цифровой каталог образцов натуральной кожи и фактур (bbralbum.com) на Ruby on Rails 6:
-              переносит физическую палитру материалов в быстрый веб-альбом с лайтбоксом и drag-and-drop админкой.
-            </p>
-            <ul class="tag-list" role="list">
-              <li>Ruby on Rails</li>
-              <li>Физика → Веб</li>
-              <li>bbralbum.com</li>
-            </ul>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-card-top mono">
-              <span class="project-badge project-badge--momentum">В разгоне · Приоритет #1</span>
-              <span class="project-num">#15</span>
-            </div>
-            <h3>Генератор игр на основе поставленной задачи</h3>
-            <p>
-              Приоритет #1: постоянный ИИ-инструмент, который превращает реальную задачу или проблему
-              в рабочую игровую механику с правилами и измеримым прогрессом.
-            </p>
-            <ul class="tag-list" role="list">
-              <li>AI → Игра</li>
-              <li>0→1 R&amp;D</li>
-              <li>Приоритет #1</li>
-            </ul>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-card-top mono">
-              <span class="project-badge project-badge--stack">Запущен · Кастом</span>
+              <span class="project-badge project-badge--production">В продакшне</span>
               <span class="project-num">#07</span>
             </div>
-            <h3>Сайт Кастома</h3>
+            <h3>BBR Кроссовки</h3>
             <p>
-              Витрина индивидуального пошива женской обуви по меркам (woman.bbrfactory.com): каталог
-              моделей, понятный сценарий заказа, гарантии и админка с сортировкой на Ruby on Rails.
+              Живой промо-сайт натуральных кроссовок и кед BBR (kross.bbrfactory.com):
+              data-driven карточки моделей, галерея PhotoSwipe и 4-размерная оптимизация WebP (Vue 3 + TypeScript + Vite + Tailwind CSS v4).
             </p>
-            <ul class="tag-list" role="list">
-              <li>Ruby on Rails</li>
-              <li>Ремесло и кастом</li>
-              <li>woman.bbrfactory.com</li>
-            </ul>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">100%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 100%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 100%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>Vue 3 + TypeScript + Vite</li>
+                <li>PhotoSwipe + 4x WebP</li>
+                <li>e-commerce</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://kross.bbrfactory.com/" target="_blank" rel="noopener noreferrer">kross.bbrfactory.com ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--production">В продакшне</span>
+              <span class="project-num">#11</span>
+            </div>
+            <h3>Сверятель и Сниматель</h3>
+            <p>
+              Связка из двух живых веб-инструментов в продакшне: Сниматель (meter.bbrfactory.com)
+              для снятия мерок и Сверятель (checker.bbrfactory.com) для сверки и проверки параметров.
+            </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">100%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 100%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 100%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>инструменты</li>
+                <li>мерки</li>
+                <li>веб-сервис</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://meter.bbrfactory.com/" target="_blank" rel="noopener noreferrer">Сниматель · meter.bbrfactory.com ↗</a>
+                <a class="project-live-link" href="https://checker.bbrfactory.com/" target="_blank" rel="noopener noreferrer">Сверятель · checker.bbrfactory.com ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--production">В продакшне</span>
+              <span class="project-num">#13</span>
+            </div>
+            <h3>Shmelev Wed.</h3>
+            <p>
+              Готовый работающий свадебный сайт-проект в продакшне (shmelevwedding.ru) —
+              авторское цифровое приглашение и навигация для гостей.
+            </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">100%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 100%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 100%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>Событийный спецпроект</li>
+                <li>ивент</li>
+                <li>сайт</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://shmelevwedding.ru/" target="_blank" rel="noopener noreferrer">shmelevwedding.ru ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--production">В продакшне · Редизайн</span>
+              <span class="project-num">#09</span>
+            </div>
+            <h3>BBR Custom</h3>
+            <p>
+              Живой сайт кастомного пошива обуви BBR Custom (bbrfactory.com): каталог моделей,
+              процесс заказа по меркам и гарантии. Работает в сети и ждёт редизайна.
+            </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">85%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 85%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 85%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>Пошив по меркам</li>
+                <li>Ждёт редизайна</li>
+                <li>кастом</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://bbrfactory.com/" target="_blank" rel="noopener noreferrer">bbrfactory.com ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--production">В продакшне · Нужен код</span>
+              <span class="project-num">#08</span>
+            </div>
+            <h3>BBR Альбом кож</h3>
+            <p>
+              Живой цифровой каталог образцов натуральной кожи и фактур BBR (bbralbum.com) на Ruby on Rails 6.
+              Работает в сети — нужно выдернуть актуальный код проекта для последующей редактуры.
+            </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">90%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 90%">
+                <span class="project-progress-fill project-progress-fill--production" style="width: 90%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li>Нужно выдернуть код</li>
+                <li>Ruby on Rails 6</li>
+                <li>каталог</li>
+              </ul>
+              <div class="project-links">
+                <a class="project-live-link" href="https://bbralbum.com/" target="_blank" rel="noopener noreferrer">bbralbum.com ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-card-top mono">
+              <span class="project-badge project-badge--work">В работе · 80%</span>
+              <span class="project-num">#06</span>
+            </div>
+            <h3>ReadyEngine</h3>
+            <p>
+              Совместный с Васей движок для интернет-магазинов — отдельная разработка на финальной
+              прямой (80% готовности), публичная ссылка добавится позже.
+            </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">80%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 80%">
+                <span class="project-progress-fill project-progress-fill--work" style="width: 80%;"></span>
+              </div>
+            </div>
+            <div class="project-card-foot">
+              <ul class="tag-list" role="list">
+                <li class="tag-collab">Совместно с Васей</li>
+                <li>Движок для ИМ</li>
+                <li>e-commerce</li>
+              </ul>
+            </div>
           </article>
 
           <article class="project-card project-card--stealth reveal">
             <div class="project-card-top mono">
-              <span class="project-badge project-badge--stealth">Стелс-режим · Запечатано</span>
-              <span class="project-num">#20</span>
+              <span class="project-badge project-badge--stealth">Стелс · Запечатано</span>
+              <span class="project-num">#01</span>
             </div>
-            <h3>Project Zeta</h3>
+            <h3>Project Atlas</h3>
             <p>
-              Провокационный стелс-инструмент на стыке рынка задач и честных правил без корпоративного
-              шума. Реальное название и механики скрыты под Тройным замком.
+              Закрытая headless e-commerce платформа нового поколения на паузе (70% готовности).
+              Название, детали архитектуры и сроки релиза скрыты под стелс-замком.
             </p>
+            <div class="project-progress">
+              <div class="project-progress-head mono">
+                <span>Готовность</span>
+                <span class="tabular">70%</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Готовность: 70%">
+                <span class="project-progress-fill project-progress-fill--stealth" style="width: 70%;"></span>
+              </div>
+            </div>
             <div class="stealth-lock-row mono">
               <span>AES-256-GCM · BTC #977917</span>
-              <span>Только для владельца / NDA</span>
+              <span>Только владелец / NDA</span>
             </div>
           </article>
         </div>

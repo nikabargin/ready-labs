@@ -34,10 +34,12 @@
     categoryMap: new Map(),
 
     layer: 'lab', // 'network' | 'lab'
-    mode: 'lab', // 'lab' | 'stack' | 'ideas' | 'gaps' | 'local'
-    mobileTab: 'stack', // 'network' | 'profile' | 'stack' | 'ideas' | 'gaps'
+    mode: 'lab', // 'lab' | 'production' | 'work' | 'ideas' | 'gaps' | 'local'
+    mobileTab: 'production', // 'network' | 'production' | 'work' | 'ideas' | 'gaps' | 'profile'
+    productionSubfilter: 'all', // 'all' | 'в проде' | 'ждет редизайна' | 'нужен код'
+    workSubfilter: 'all', // 'all' | 'в разработке' | 'архив · доработка' | 'на паузе'
     ideaSubfilter: 'all',
-    localSubfilter: 'all', // 'all' | 'running' | 'stopped'
+    localSubfilter: 'all', // 'all' | 'running' | 'stopped' | 'needs-stamp'
     categoryFilter: 'all',
     gapFilter: 'all',
     query: '',
@@ -45,6 +47,7 @@
     navList: [],
     activeProjectKey: null, // Matched via publicId || number || id across Guest/Owner flips
     isEditingInModal: false,
+    addProgressTouched: false,
     authPendingAction: null,
     inquiryMode: 'client', // 'client' | 'creator'
 
@@ -204,7 +207,12 @@
     dialogLocalBadge: document.getElementById('dialog-local-badge'),
     dialogTitle: document.getElementById('dialog-title'),
     dialogCodenameSub: document.getElementById('dialog-codename-sub'),
-    dialogLiveLink: document.getElementById('dialog-live-link'),
+    dialogLiveLinks: document.getElementById('dialog-live-links'),
+    dialogProgressBox: document.getElementById('dialog-progress-box'),
+    dialogProgressStatus: document.getElementById('dialog-progress-status'),
+    dialogProgressBar: document.getElementById('dialog-progress-bar'),
+    dialogProgressFill: document.getElementById('dialog-progress-fill'),
+    dialogProgressPct: document.getElementById('dialog-progress-pct'),
     dialogPrivacyBar: document.getElementById('dialog-privacy-bar'),
     dialogPrivacyDesc: document.getElementById('dialog-privacy-desc'),
     dialogPrivacyStateLabel: document.getElementById('dialog-privacy-state-label'),
@@ -245,7 +253,11 @@
     inspectorReadView: document.getElementById('inspector-read-view'),
     editTitle: document.getElementById('edit-title'),
     editCodename: document.getElementById('edit-codename'),
+    editStatus: document.getElementById('edit-status'),
     editLifecycle: document.getElementById('edit-lifecycle'),
+    editProgressField: document.getElementById('edit-progress-field'),
+    editProgressRange: document.getElementById('edit-progress-range'),
+    editProgressNumber: document.getElementById('edit-progress-number'),
     editCategory: document.getElementById('edit-category'),
     editVisibility: document.getElementById('edit-visibility'),
     editPublicTeaser: document.getElementById('edit-public-teaser'),
@@ -253,6 +265,7 @@
     editSummaryLabel: document.getElementById('edit-summary-label'),
     editSummary: document.getElementById('edit-summary'),
     editLiveUrl: document.getElementById('edit-live-url'),
+    editLiveUrls: document.getElementById('edit-live-urls'),
     editCollaborators: document.getElementById('edit-collaborators'),
     editOutcome: document.getElementById('edit-outcome'),
     editMechanics: document.getElementById('edit-mechanics'),
@@ -314,8 +327,15 @@
     addIdeaForm: document.getElementById('add-idea-form'),
     ideaTitleInput: document.getElementById('idea-title-input'),
     ideaTitleError: document.getElementById('idea-title-error'),
+    ideaStatusInput: document.getElementById('idea-status-input'),
     ideaLifecycleInput: document.getElementById('idea-lifecycle-input'),
     ideaCategoryInput: document.getElementById('idea-category-input'),
+    ideaProgressField: document.getElementById('idea-progress-field'),
+    ideaProgressRange: document.getElementById('idea-progress-range'),
+    ideaProgressNumber: document.getElementById('idea-progress-number'),
+    ideaLiveUrlInput: document.getElementById('idea-live-url-input'),
+    ideaLiveUrlsInput: document.getElementById('idea-live-urls-input'),
+    ideaUrlError: document.getElementById('idea-url-error'),
     ideaStealthSwitch: document.getElementById('idea-stealth-switch'),
     addPrivacyDesc: document.getElementById('add-privacy-desc'),
     addPrivacyLabel: document.getElementById('add-privacy-label'),
@@ -463,14 +483,285 @@
     return `Project #${String(nextNum).padStart(2, '0')}`;
   }
 
+  const DEFAULT_LIFECYCLE_BY_STATUS = {
+    production: 'в проде',
+    work: 'в разработке',
+    momentum: 'разгон',
+    idea: 'идея',
+  };
+
+  const DEFAULT_PROGRESS_BY_LIFECYCLE = {
+    'в проде': 100,
+    'нужен код': 90,
+    'ждет редизайна': 85,
+    'в разработке': 50,
+    'архив · доработка': 50,
+    'на паузе': 40,
+    разгон: 20,
+    идея: 10,
+  };
+
   function resolveDeckStatus(lifecycleId) {
     const entry = state.lifecycleMap.get(lifecycleId);
     if (entry?.deckStatus) return entry.deckStatus;
-    if (lifecycleId === 'запущен' || lifecycleId === 'в работе') return 'stack';
+    if (
+      lifecycleId === 'в проде' ||
+      lifecycleId === 'ждет редизайна' ||
+      lifecycleId === 'нужен код' ||
+      lifecycleId === 'запущен'
+    ) {
+      return 'production';
+    }
+    if (
+      lifecycleId === 'в разработке' ||
+      lifecycleId === 'архив · доработка' ||
+      lifecycleId === 'на паузе' ||
+      lifecycleId === 'в работе' ||
+      lifecycleId === 'архив'
+    ) {
+      return 'work';
+    }
     if (lifecycleId === 'разгон' || lifecycleId === 'валидация' || lifecycleId === 'концепт') {
       return 'momentum';
     }
     return 'idea';
+  }
+
+  function normalizeProjectStatus(project) {
+    if (!project) return 'idea';
+    if (
+      project.status === 'production' ||
+      project.status === 'work' ||
+      project.status === 'momentum' ||
+      project.status === 'idea'
+    ) {
+      return project.status;
+    }
+    return resolveDeckStatus(project.lifecycleStatus);
+  }
+
+  function clampProgress(value, fallback = 0) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  function getProjectProgress(project) {
+    if (project && project.progress !== undefined && project.progress !== null && project.progress !== '') {
+      const num = Number(project.progress);
+      if (Number.isFinite(num)) return clampProgress(num);
+    }
+    const ls = project?.lifecycleStatus;
+    if (ls && ls in DEFAULT_PROGRESS_BY_LIFECYCLE) {
+      return DEFAULT_PROGRESS_BY_LIFECYCLE[ls];
+    }
+    const status = normalizeProjectStatus(project);
+    if (status === 'production') return 100;
+    if (status === 'work') return 50;
+    if (status === 'momentum') return 20;
+    return 10;
+  }
+
+  function getLifecycleLabel(lifecycleId) {
+    if (!lifecycleId) return '';
+    const entry = state.lifecycleMap.get(lifecycleId);
+    if (entry?.label) return entry.label;
+    return lifecycleId.charAt(0).toUpperCase() + lifecycleId.slice(1);
+  }
+
+  function getProgressTone(project) {
+    const ls = project?.lifecycleStatus || '';
+    const pct = getProjectProgress(project);
+    const status = normalizeProjectStatus(project);
+
+    if (ls === 'ждет редизайна' || ls === 'нужен код' || ls === 'архив · доработка') {
+      return 'attention';
+    }
+    if ((ls === 'в проде' || status === 'production') && pct >= 100) {
+      return 'live';
+    }
+    if (ls === 'на паузе') {
+      return 'paused';
+    }
+    if (ls === 'в разработке' || status === 'work' || status === 'production') {
+      return 'dev';
+    }
+    return 'idea';
+  }
+
+  function formatUrlHost(rawUrl) {
+    try {
+      const parsed = new URL(rawUrl.trim());
+      const host = parsed.hostname.replace(/^www\./i, '');
+      const cleanPath = parsed.pathname.replace(/\/+$/, '');
+      if (host === 'github.com' && cleanPath && cleanPath !== '/') {
+        return `${host}${cleanPath}`;
+      }
+      return host;
+    } catch {
+      return String(rawUrl || '').trim();
+    }
+  }
+
+  function getProjectLiveUrls(project, { allowInGuestStealth = false } = {}) {
+    if (!project) return [];
+    const ownerActive = isOwnerActive();
+    if (!allowInGuestStealth && !ownerActive && project.visibility === 'stealth') {
+      return [];
+    }
+
+    const result = [];
+    const seen = new Set();
+
+    const addEntry = (rawUrl, rawLabel) => {
+      if (!isSafeHttpUrl(rawUrl)) return;
+      const url = rawUrl.trim();
+      if (seen.has(url)) return;
+      seen.add(url);
+      const label = typeof rawLabel === 'string' && rawLabel.trim() ? rawLabel.trim() : formatUrlHost(url);
+      result.push({ label, url });
+    };
+
+    if (Array.isArray(project.liveUrls)) {
+      project.liveUrls.forEach((item) => {
+        if (typeof item === 'string') {
+          addEntry(item, '');
+        } else if (item && typeof item === 'object') {
+          addEntry(item.url, item.label);
+        }
+      });
+    }
+
+    if (project.liveUrl) {
+      addEntry(project.liveUrl, '');
+    }
+
+    return result;
+  }
+
+  function parseLiveUrlsInput(primaryRaw, extraRaw, existingLiveUrls = []) {
+    const existingLabelByUrl = new Map();
+    if (Array.isArray(existingLiveUrls)) {
+      existingLiveUrls.forEach((item) => {
+        if (item && typeof item === 'object' && isSafeHttpUrl(item.url) && item.label) {
+          existingLabelByUrl.set(item.url.trim(), item.label.trim());
+        }
+      });
+    }
+
+    const entries = [];
+    const seen = new Set();
+
+    const primary = String(primaryRaw || '').trim();
+    if (primary) {
+      if (!isSafeHttpUrl(primary)) {
+        return {
+          ok: false,
+          error: 'Основная ссылка должна начинаться с https:// или http://',
+          field: 'primary',
+        };
+      }
+      seen.add(primary);
+      entries.push({
+        label: existingLabelByUrl.get(primary) || formatUrlHost(primary),
+        url: primary,
+      });
+    }
+
+    const lines = String(extraRaw || '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    for (const line of lines) {
+      let label = '';
+      let url = line;
+      const sepIdx = line.indexOf('|');
+      if (sepIdx !== -1) {
+        label = line.slice(0, sepIdx).trim();
+        url = line.slice(sepIdx + 1).trim();
+      }
+      if (!isSafeHttpUrl(url)) {
+        return {
+          ok: false,
+          error: `Некорректная ссылка «${line}» — используйте формат https://… или Подпись | https://…`,
+          field: 'extra',
+        };
+      }
+      if (seen.has(url)) {
+        if (label) {
+          const prev = entries.find((e) => e.url === url);
+          if (prev) prev.label = label;
+        }
+        continue;
+      }
+      seen.add(url);
+      entries.push({
+        label: label || existingLabelByUrl.get(url) || formatUrlHost(url),
+        url,
+      });
+    }
+
+    return {
+      ok: true,
+      liveUrl: entries[0]?.url || '',
+      liveUrls: entries,
+    };
+  }
+
+  function formatExtraLiveUrlsForEdit(project) {
+    const all = getProjectLiveUrls(project, { allowInGuestStealth: true });
+    if (all.length <= 1) return '';
+    return all
+      .slice(1)
+      .map((item) => {
+        const host = formatUrlHost(item.url);
+        return item.label && item.label !== host ? `${item.label} | ${item.url}` : item.url;
+      })
+      .join('\n');
+  }
+
+  function extractReferenceItems(references) {
+    if (!Array.isArray(references)) return [];
+    const items = [];
+    references.forEach((ref) => {
+      if (typeof ref === 'string') {
+        const trimmed = ref.trim();
+        if (!trimmed) return;
+        if (isSafeHttpUrl(trimmed)) {
+          items.push({ title: formatUrlHost(trimmed), url: trimmed, note: '', isLinked: true });
+        } else {
+          items.push({ title: trimmed, url: '', note: '', isLinked: false });
+        }
+      } else if (ref && typeof ref === 'object') {
+        const url = isSafeHttpUrl(ref.url) ? ref.url.trim() : '';
+        const title = String(ref.title || '').trim() || (url ? formatUrlHost(url) : '');
+        const note = String(ref.note || '').trim();
+        if (!title && !note) return;
+        items.push({ title: title || note, url, note: title ? note : '', isLinked: Boolean(url) });
+      }
+    });
+    return items;
+  }
+
+  function syncProgressControl(rangeEl, numberEl, fieldEl, rawValue, { status, lifecycleStatus } = {}) {
+    const pct = clampProgress(rawValue, 0);
+    if (rangeEl) {
+      rangeEl.value = String(pct);
+      rangeEl.style.setProperty('--attr-min', rangeEl.min || '0');
+      rangeEl.style.setProperty('--attr-max', rangeEl.max || '100');
+      rangeEl.style.setProperty('--control-value', String(pct));
+      rangeEl.setAttribute('aria-valuetext', `${pct}%`);
+    }
+    if (numberEl && document.activeElement !== numberEl) {
+      numberEl.value = String(pct);
+    } else if (numberEl && document.activeElement === numberEl) {
+      // Keep user typing unobstructed; rangeEl stays synced
+    }
+    if (fieldEl) {
+      fieldEl.dataset.tone = getProgressTone({ status, lifecycleStatus, progress: pct });
+    }
+    return pct;
   }
 
   const RU_STAMP_SHORT_FMT = new Intl.DateTimeFormat('ru-RU', {
@@ -934,17 +1225,18 @@
       .filter((item) => !deletedSet.has(item.id))
       .map((item) => {
         const patch = overrides[item.id];
-        if (!patch) {
-          return { ...item, _isLocal: false };
-        }
-        return { ...item, ...patch, _isLocal: true };
+        const combined = patch ? { ...item, ...patch, _isLocal: true } : { ...item, _isLocal: false };
+        combined.status = normalizeProjectStatus(combined);
+        return combined;
       });
 
     const mergedAdded = added
       .filter((item) => !deletedSet.has(item.id))
       .map((item) => {
         const patch = overrides[item.id];
-        return { ...item, ...(patch || {}), _isLocal: true, _isAdded: true };
+        const combined = { ...item, ...(patch || {}), _isLocal: true, _isAdded: true };
+        combined.status = normalizeProjectStatus(combined);
+        return combined;
       });
 
     state.projects = [...mergedBase, ...mergedAdded];
@@ -1585,7 +1877,7 @@
       document.removeEventListener('visibilitychange', handleLauncherVisibilityChange);
 
       if (state.mode === 'local') {
-        state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'stack' : 'lab';
+        state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'production' : 'lab';
       }
       renderWorkbench();
 
@@ -1672,47 +1964,125 @@
   /* ==================== DETERMINISTIC GAP AUDIT ==================== */
 
   function auditProject(project) {
-    if (project.status === 'stack') {
-      const hasCase = !project.isPlaceholder && Boolean((project.summary || '').trim());
-      const hasLink = isSafeHttpUrl(project.liveUrl);
-      const hasOutcome = Boolean((project.outcome || '').trim());
+    const status = normalizeProjectStatus(project);
+    const pct = getProjectProgress(project);
+    const ls = project.lifecycleStatus || '';
+    const isGuestStealth = !isOwnerActive() && project.visibility === 'stealth';
+    const liveUrls = getProjectLiveUrls(project, { allowInGuestStealth: true });
+    const hasLiveLink = liveUrls.length > 0;
+    const hasRepoLink = isSafeHttpUrl(project.repoUrl);
+    const hasLocalBinding = Boolean(project.localLauncherId);
+    const hasCase = !project.isPlaceholder && Boolean((project.summary || project.thesis || '').trim());
+    const hasOutcome = Boolean((project.outcome || '').trim());
+
+    if (status === 'production') {
+      const needsRedesign = ls === 'ждет редизайна';
+      const needsCode = ls === 'нужен код';
+      const isCleanLive = !needsRedesign && !needsCode && pct >= 100;
+      const effectiveHasLink = hasLiveLink || isGuestStealth;
+      const stateMissingBadge = needsRedesign
+        ? 'Ждёт редизайна'
+        : needsCode
+        ? 'Нужен код'
+        : 'Доработать до 100%';
+
+      const checks = [
+        {
+          key: 'link',
+          shortLabel: 'Домен',
+          fullLabel: 'Рабочий домен в сети',
+          done: effectiveHasLink,
+          missingBadge: 'Нет домена',
+        },
+        {
+          key: 'prod-state',
+          shortLabel: isCleanLive ? 'В проде' : needsRedesign ? 'Редизайн' : needsCode ? 'Код' : `${pct}%`,
+          fullLabel: 'Стабильно в проде на 100% (без редизайна / выгрузки кода)',
+          done: isCleanLive,
+          missingBadge: stateMissingBadge,
+        },
+        {
+          key: 'case',
+          shortLabel: 'Кейс',
+          fullLabel: 'Описание кейса и итог',
+          done: isGuestStealth || (hasCase && hasOutcome),
+          missingBadge: 'Нет описания кейса',
+        },
+      ];
+
+      const missing = checks.filter((c) => !c.done);
+      const needsProdAction = needsRedesign || needsCode || !effectiveHasLink || pct < 100;
+      return {
+        checks,
+        missing,
+        hasGap: missing.length > 0,
+        primaryGapText: missing[0]?.missingBadge || 'В проде · 100%',
+        hasCase,
+        hasLink: effectiveHasLink,
+        hasOutcome,
+        needsProdAction,
+        isArchiveRework: false,
+        workMissing: false,
+        isRawUnexplored: false,
+      };
+    }
+
+    if (status === 'work') {
+      const isArchiveRework = ls === 'архив · доработка';
+      const isPaused = ls === 'на паузе';
+      const hasAnyLink = hasLiveLink || hasRepoLink || hasLocalBinding || isGuestStealth;
 
       const checks = [
         {
           key: 'case',
           shortLabel: 'Кейс',
-          fullLabel: 'Короткое описание кейса (задача и роль)',
+          fullLabel: 'Описание проекта и текущего статуса',
           done: hasCase,
-          missingBadge: 'Нет описания кейса',
+          missingBadge: 'Нет описания',
         },
         {
           key: 'link',
           shortLabel: 'Ссылка',
-          fullLabel: 'Ссылка на живой проект или архив',
-          done: hasLink,
-          missingBadge: 'Нет живой ссылки',
+          fullLabel: 'Публичный домен, репозиторий или локальный лаунчер',
+          done: hasAnyLink,
+          missingBadge: 'Нет ссылки / репо',
         },
         {
-          key: 'outcome',
-          shortLabel: 'Итог',
-          fullLabel: 'Ключевое решение и итог',
-          done: hasOutcome,
-          missingBadge: 'Нет вывода по кейсу',
+          key: 'release',
+          shortLabel: isArchiveRework ? 'Ре-релиз' : isPaused ? 'Пауза' : 'Релиз',
+          fullLabel: isArchiveRework
+            ? 'Доработать архив и выложить заново'
+            : 'Довести проект до релиза в продакшн',
+          done: !isArchiveRework && pct >= 100,
+          missingBadge: isArchiveRework
+            ? 'Архив к ре-релизу'
+            : isPaused
+            ? `На паузе · ${pct}%`
+            : `В разработке · ${pct}%`,
         },
       ];
 
-      const missing = checks.filter((c) => !c.done);
+      const workMissing = !isArchiveRework && (!hasCase || !hasAnyLink);
+      const missing = checks.filter((c) => {
+        if (c.key === 'release') return isArchiveRework;
+        return !c.done;
+      });
+      const hasGap = isArchiveRework || workMissing;
+
       return {
         checks,
         missing,
-        hasGap: missing.length > 0,
-        primaryGapText: missing[0]?.missingBadge || 'Кейс собран',
+        hasGap,
+        primaryGapText: isArchiveRework
+          ? 'Архив к ре-релизу'
+          : missing[0]?.missingBadge || (isPaused ? 'На паузе' : 'В разработке'),
         hasCase,
-        hasLink,
+        hasLink: hasAnyLink,
         hasOutcome,
+        needsProdAction: false,
+        isArchiveRework,
+        workMissing,
         isRawUnexplored: false,
-        scoreEarned: checks.filter((c) => c.done).length,
-        scoreTotal: 3,
       };
     }
 
@@ -1745,48 +2115,71 @@
     ];
 
     const coreMissing = checks.filter((c) => (c.key === 'thesis' || c.key === 'mechanics') && !c.done);
-    const hasGap = Boolean(project.isPlaceholder) || (project.status === 'idea' && !hasMechanics);
+    const isRawUnexplored = Boolean(project.isPlaceholder) || (status === 'idea' && !hasMechanics);
+    const hasGap = isRawUnexplored;
 
     return {
       checks,
       missing: coreMissing,
       hasGap,
-      primaryGapText: coreMissing[0]?.missingBadge || (project.status === 'momentum' ? 'В разгоне' : 'Разобрана'),
+      primaryGapText: coreMissing[0]?.missingBadge || (status === 'momentum' ? 'В разгоне' : 'Разобрана'),
       hasCase: hasThesis,
-      hasLink: isSafeHttpUrl(project.liveUrl),
-      hasOutcome: Boolean((project.outcome || '').trim()),
-      isRawUnexplored: Boolean(project.isPlaceholder),
-      scoreEarned: (hasThesis ? 1 : 0) + (hasMechanics ? 1 : 0),
-      scoreTotal: 2,
+      hasLink: hasLiveLink,
+      hasOutcome,
+      needsProdAction: false,
+      isArchiveRework: false,
+      workMissing: false,
+      isRawUnexplored,
     };
   }
 
   function computeLabStats() {
-    let stackCount = 0;
+    let productionCount = 0;
+    let workCount = 0;
     let momentumCount = 0;
     let rawCount = 0;
     let gapsCount = 0;
     let stealthCount = 0;
     let collabCount = 0;
-    let stackNoCase = 0;
-    let stackNoLink = 0;
+
+    let prodActionCount = 0;
+    let archiveReworkCount = 0;
+    let workMissingCount = 0;
     let ideasUnexplored = 0;
-    let earnedPoints = 0;
-    let totalPoints = 0;
+
+    let prodLiveCount = 0;
+    let prodRedesignCount = 0;
+    let prodNeedCodeCount = 0;
+
+    let workDevCount = 0;
+    let workArchiveCount = 0;
+    let workPausedCount = 0;
+
+    let progressSum = 0;
 
     state.projects.forEach((project) => {
+      const status = normalizeProjectStatus(project);
+      const ls = project.lifecycleStatus || '';
       const audit = auditProject(project);
-      earnedPoints += audit.scoreEarned;
-      totalPoints += audit.scoreTotal;
+      progressSum += getProjectProgress(project);
 
       if (project.visibility === 'stealth') stealthCount += 1;
       if (project.isCollab) collabCount += 1;
 
-      if (project.status === 'stack') {
-        stackCount += 1;
-        if (!audit.hasCase) stackNoCase += 1;
-        if (!audit.hasLink) stackNoLink += 1;
-      } else if (project.status === 'momentum') {
+      if (status === 'production') {
+        productionCount += 1;
+        if (ls === 'ждет редизайна') prodRedesignCount += 1;
+        else if (ls === 'нужен код') prodNeedCodeCount += 1;
+        else prodLiveCount += 1;
+        if (audit.needsProdAction) prodActionCount += 1;
+      } else if (status === 'work') {
+        workCount += 1;
+        if (ls === 'архив · доработка') workArchiveCount += 1;
+        else if (ls === 'на паузе') workPausedCount += 1;
+        else workDevCount += 1;
+        if (audit.isArchiveRework) archiveReworkCount += 1;
+        if (audit.workMissing) workMissingCount += 1;
+      } else if (status === 'momentum') {
         momentumCount += 1;
         if (audit.isRawUnexplored) ideasUnexplored += 1;
       } else {
@@ -1798,20 +2191,30 @@
     });
 
     const ideasTotal = momentumCount + rawCount;
-    const readinessPct = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
+    const total = state.projects.length;
+    const readinessPct = total > 0 ? Math.round(progressSum / total) : 0;
 
     return {
-      total: state.projects.length,
-      stackCount,
+      total,
+      productionCount,
+      workCount,
+      stackCount: productionCount + workCount,
       momentumCount,
       rawCount,
       ideasTotal,
       gapsCount,
       stealthCount,
       collabCount,
-      stackNoCase,
-      stackNoLink,
+      prodActionCount,
+      archiveReworkCount,
+      workMissingCount,
       ideasUnexplored,
+      prodLiveCount,
+      prodRedesignCount,
+      prodNeedCodeCount,
+      workDevCount,
+      workArchiveCount,
+      workPausedCount,
       readinessPct,
     };
   }
@@ -1820,9 +2223,12 @@
 
   function matchesSearch(project, normalizedQuery) {
     if (!normalizedQuery) return true;
-    const statusObj = state.statusMap.get(project.status);
+    const status = normalizeProjectStatus(project);
+    const statusObj = state.statusMap.get(status);
     const catObj = state.categoryMap.get(project.category);
     const ownerMode = isOwnerActive();
+    const liveUrls = getProjectLiveUrls(project);
+    const refItems = extractReferenceItems(project.references);
 
     const fields = [
       project.number,
@@ -1834,12 +2240,16 @@
       project.publicTeaser,
       project.outcome,
       project.lifecycleStatus,
+      getLifecycleLabel(project.lifecycleStatus),
+      `${getProjectProgress(project)}%`,
+      project.repoUrl,
       statusObj?.label,
       catObj?.label,
+      ...liveUrls.flatMap((u) => [u.label, u.url]),
+      ...refItems.flatMap((r) => [r.title, r.url, r.note]),
       ...(project.tags || []),
       ...(project.highlights || []),
       ...(project.mechanics || []),
-      ...(project.references || []),
     ];
 
     if (ownerMode) {
@@ -1856,11 +2266,15 @@
   }
 
   function matchesGapFilter(project) {
+    const status = normalizeProjectStatus(project);
     const audit = auditProject(project);
     if (!audit.hasGap) return false;
-    if (state.gapFilter === 'stack-no-case') return project.status === 'stack' && !audit.hasCase;
-    if (state.gapFilter === 'stack-no-link') return project.status === 'stack' && !audit.hasLink;
-    if (state.gapFilter === 'ideas-raw') return project.status !== 'stack' && audit.isRawUnexplored;
+    if (state.gapFilter === 'prod-action') return status === 'production' && audit.needsProdAction;
+    if (state.gapFilter === 'archive-rework') return status === 'work' && audit.isArchiveRework;
+    if (state.gapFilter === 'work-missing') return status === 'work' && audit.workMissing;
+    if (state.gapFilter === 'ideas-raw') {
+      return (status === 'momentum' || status === 'idea') && audit.isRawUnexplored;
+    }
     return true;
   }
 
@@ -1933,8 +2347,8 @@
   /* ==================== RENDER: VIEW A — PROD LABS · СЕТЬ ==================== */
 
   function pickNetworkHighlightProjects() {
-    // Curated 8-card highlight mix: 3 active momentum + 1 stack showcase + 1 stack collab + #20 stealth flagship + 2 stealth collabs
-    const preferredNumbers = ['09', '10', '11', '06', '20', '23', '25', '03'];
+    // Curated 8-card highlight mix across 3 echelons: production, active work/collab, momentum & stealth
+    const preferredNumbers = ['12', '07', '11', '06', '14', '02', '01', '25'];
     const picked = [];
     const seen = new Set();
 
@@ -2084,7 +2498,11 @@
         if (isActive) {
           const metrics = createEl('div', 'node-metrics-row');
           metrics.appendChild(
-            createEl('span', 'mini-chip mono', `${stats.stackCount} стек · ${stats.ideasTotal} идей`)
+            createEl(
+              'span',
+              'mini-chip mono',
+              `${stats.productionCount} прод · ${stats.workCount} в работе · ${stats.ideasTotal} идей`
+            )
           );
           if (lockMeta?.protected) {
             metrics.appendChild(
@@ -2171,9 +2589,10 @@
 
       highlights.forEach((project) => {
         const isStealth = project.visibility === 'stealth';
+        const status = normalizeProjectStatus(project);
         const tile = createEl('button', `net-project-tile${isStealth ? ' is-stealth' : ''}`);
         tile.type = 'button';
-        tile.dataset.status = project.status;
+        tile.dataset.status = status;
         tile.dataset.openProject = getProjectKey(project);
 
         const top = createEl('div', 'tile-top');
@@ -2185,8 +2604,8 @@
         }
         if (isStealth) {
           badges.appendChild(createEl('span', 'stealth-badge mono', ownerActive ? '🔒 СТЕЛС' : '🔒 STEALTH'));
-        } else if (project.status === 'momentum') {
-          badges.appendChild(createEl('span', 'momentum-pill', 'Разгон'));
+        } else if (project.lifecycleStatus) {
+          badges.appendChild(buildLifecyclePill(project));
         } else {
           badges.appendChild(createEl('span', 'tile-cat', state.categoryMap.get(project.category)?.label || ''));
         }
@@ -2194,6 +2613,7 @@
         tile.appendChild(top);
 
         tile.appendChild(createEl('span', 'net-project-title', project.title));
+        tile.appendChild(buildProgressBar(project, { variant: 'compact' }));
 
         const subText =
           ownerActive && isStealth
@@ -2377,6 +2797,8 @@
 
     const mapCounts = {
       total: stats.total,
+      production: stats.productionCount,
+      work: stats.workCount,
       stack: stats.stackCount,
       ideasTotal: stats.ideasTotal,
       gaps: stats.gapsCount,
@@ -2393,9 +2815,30 @@
     if (dom.radarList) {
       dom.radarList.textContent = '';
       const rows = [
-        { id: 'stack-no-case', label: 'Стек без кейса', current: stats.stackNoCase, total: stats.stackCount },
-        { id: 'stack-no-link', label: 'Нет живых ссылок', current: stats.stackNoLink, total: stats.stackCount },
-        { id: 'ideas-raw', label: 'Идеи без разбора', current: stats.ideasUnexplored, total: stats.ideasTotal },
+        {
+          id: 'prod-action',
+          label: 'Продакшн: редизайн / код',
+          current: stats.prodActionCount,
+          total: stats.productionCount,
+        },
+        {
+          id: 'archive-rework',
+          label: 'Архив к ре-релизу',
+          current: stats.archiveReworkCount,
+          total: stats.workCount,
+        },
+        {
+          id: 'work-missing',
+          label: 'В работе без ссылки/кейса',
+          current: stats.workMissingCount,
+          total: stats.workCount,
+        },
+        {
+          id: 'ideas-raw',
+          label: 'Идеи без разбора',
+          current: stats.ideasUnexplored,
+          total: stats.ideasTotal,
+        },
       ];
 
       const frag = document.createDocumentFragment();
@@ -2441,8 +2884,9 @@
     }
 
     const radarNames = {
-      'stack-no-case': 'Стек без кейса',
-      'stack-no-link': 'Нет живых ссылок',
+      'prod-action': 'Продакшн: редизайн / код',
+      'archive-rework': 'Архив к ре-релизу',
+      'work-missing': 'В работе без ссылки/кейса',
       'ideas-raw': 'Идеи без разбора',
     };
     const showActiveFilter = state.mode === 'gaps' && state.gapFilter !== 'all';
@@ -2464,6 +2908,58 @@
       document.activeElement.dataset.launcherShutdown === 'true';
     dom.subfilterPrimary.textContent = '';
     dom.subfilterCategories.textContent = '';
+
+    if (state.mode === 'production') {
+      disarmLauncherShutdown();
+      dom.subfilterBar.hidden = false;
+      dom.subfilterBar.dataset.subfilterMode = 'production';
+      dom.subfilterCategories.setAttribute('aria-label', 'Фильтр по категориям');
+      const stats = computeLabStats();
+
+      const prodPills = [
+        { id: 'all', label: `Все (${stats.productionCount})` },
+        { id: 'в проде', label: `В проде (${stats.prodLiveCount})` },
+        { id: 'ждет редизайна', label: `Ждёт редизайна (${stats.prodRedesignCount})` },
+        { id: 'нужен код', label: `Нужен код (${stats.prodNeedCodeCount})` },
+      ];
+      prodPills.forEach((item) => {
+        const btn = createEl('button', 'sub-pill', item.label);
+        btn.type = 'button';
+        btn.dataset.prodSub = item.id;
+        btn.setAttribute('aria-pressed', String(state.productionSubfilter === item.id));
+        dom.subfilterPrimary.appendChild(btn);
+      });
+
+      const prodNote = createEl('span', 'subfilter-note mono', 'Живые проекты в сети со своими доменами');
+      dom.subfilterCategories.appendChild(prodNote);
+      return;
+    }
+
+    if (state.mode === 'work') {
+      disarmLauncherShutdown();
+      dom.subfilterBar.hidden = false;
+      dom.subfilterBar.dataset.subfilterMode = 'work';
+      dom.subfilterCategories.setAttribute('aria-label', 'Фильтр по категориям');
+      const stats = computeLabStats();
+
+      const workPills = [
+        { id: 'all', label: `Все (${stats.workCount})` },
+        { id: 'в разработке', label: `В разработке (${stats.workDevCount})` },
+        { id: 'архив · доработка', label: `Архив · доработка (${stats.workArchiveCount})` },
+        { id: 'на паузе', label: `На паузе (${stats.workPausedCount})` },
+      ];
+      workPills.forEach((item) => {
+        const btn = createEl('button', 'sub-pill', item.label);
+        btn.type = 'button';
+        btn.dataset.workSub = item.id;
+        btn.setAttribute('aria-pressed', String(state.workSubfilter === item.id));
+        dom.subfilterPrimary.appendChild(btn);
+      });
+
+      const workNote = createEl('span', 'subfilter-note mono', 'Разработка, локальные сборки, пауза и архив');
+      dom.subfilterCategories.appendChild(workNote);
+      return;
+    }
 
     if (state.mode === 'ideas') {
       disarmLauncherShutdown();
@@ -2506,9 +3002,10 @@
       const stats = computeLabStats();
       const gapPills = [
         { id: 'all', label: `Все пробелы (${stats.gapsCount})` },
-        { id: 'stack-no-case', label: `Стек без кейса (${stats.stackNoCase})` },
-        { id: 'stack-no-link', label: `Нет ссылок (${stats.stackNoLink})` },
-        { id: 'ideas-raw', label: `Сырые идеи (${stats.ideasUnexplored})` },
+        { id: 'prod-action', label: `Продакшн: редизайн / код (${stats.prodActionCount})` },
+        { id: 'archive-rework', label: `Архив к ре-релизу (${stats.archiveReworkCount})` },
+        { id: 'work-missing', label: `В работе без ссылки/кейса (${stats.workMissingCount})` },
+        { id: 'ideas-raw', label: `Идеи без разбора (${stats.ideasUnexplored})` },
       ];
       gapPills.forEach((item) => {
         const btn = createEl('button', 'sub-pill', item.label);
@@ -2596,14 +3093,106 @@
   /* ==================== CARD BUILDERS (LAB WORKBENCH) ==================== */
 
   function buildStatusBadge(statusId) {
-    const statusObj = state.statusMap.get(statusId);
-    const label = statusObj ? statusObj.label : statusId;
-    const badge = createEl('span', `status-badge status-badge--${statusId}`);
-    const dot = createEl('span', `status-dot status-dot--${statusId}`);
+    const normalized = statusId === 'stack' ? 'production' : statusId;
+    const statusObj = state.statusMap.get(normalized);
+    const label = statusObj ? statusObj.shortLabel || statusObj.label : normalized;
+    const badge = createEl('span', `status-badge status-badge--${normalized}`);
+    const dot = createEl('span', `status-dot status-dot--${normalized}`);
     dot.setAttribute('aria-hidden', 'true');
     badge.appendChild(dot);
     badge.appendChild(document.createTextNode(label));
     return badge;
+  }
+
+  function buildLifecyclePill(project) {
+    const label = getLifecycleLabel(project?.lifecycleStatus);
+    const pill = createEl('span', 'lifecycle-pill mono', label);
+    pill.dataset.tone = getProgressTone(project);
+    return pill;
+  }
+
+  function buildProgressBar(project, { variant = 'card' } = {}) {
+    const pct = getProjectProgress(project);
+    const tone = getProgressTone(project);
+    const lsLabel = getLifecycleLabel(project?.lifecycleStatus);
+
+    const wrap = createEl('div', `proj-progress proj-progress--${variant}`);
+    wrap.dataset.tone = tone;
+
+    const track = createEl('div', 'proj-progress-track');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', `Готовность «${project?.title || 'проекта'}»`);
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', String(pct));
+    track.setAttribute('aria-valuetext', lsLabel ? `${pct}% · ${lsLabel}` : `${pct}%`);
+
+    const fill = createEl('span', 'proj-progress-fill');
+    fill.style.width = `${pct}%`;
+    track.appendChild(fill);
+    wrap.appendChild(track);
+
+    const pctEl = createEl('span', 'proj-progress-pct mono', `${pct}%`);
+    wrap.appendChild(pctEl);
+    return wrap;
+  }
+
+  function buildCardDomainsRow(project, { includeRepo = false } = {}) {
+    const ownerActive = isOwnerActive();
+    const isGuestStealth = project.visibility === 'stealth' && !ownerActive;
+    if (isGuestStealth) return null;
+
+    const urls = getProjectLiveUrls(project);
+    const showRepo =
+      includeRepo &&
+      isSafeHttpUrl(project.repoUrl) &&
+      !urls.some((u) => u.url === project.repoUrl.trim());
+
+    if (urls.length === 0 && !showRepo) return null;
+
+    const row = createEl('div', 'card-domains');
+    urls.forEach((item) => {
+      const a = createEl('a', 'domain-link mono');
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.dataset.externalLink = 'true';
+      a.title = `Открыть ${item.url} в новой вкладке`;
+      const hostShort = formatUrlHost(item.url);
+      a.textContent = `${urls.length > 1 ? hostShort : item.label || hostShort} ↗`;
+      row.appendChild(a);
+    });
+
+    if (showRepo) {
+      const repoA = createEl('a', 'domain-link domain-link--repo mono', 'GitHub ↗');
+      repoA.href = project.repoUrl.trim();
+      repoA.target = '_blank';
+      repoA.rel = 'noopener noreferrer';
+      repoA.dataset.externalLink = 'true';
+      repoA.title = `Открыть репозиторий ${project.repoUrl.trim()}`;
+      row.appendChild(repoA);
+    }
+
+    return row;
+  }
+
+  function buildCardReferencesRow(project) {
+    const ownerActive = isOwnerActive();
+    if (project.visibility === 'stealth' && !ownerActive) return null;
+    const refs = extractReferenceItems(project.references).filter((r) => r.isLinked);
+    if (refs.length === 0) return null;
+
+    const row = createEl('div', 'card-refs-row');
+    refs.forEach((ref) => {
+      const a = createEl('a', 'card-ref-link mono', `${ref.title} ↗`);
+      a.href = ref.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.dataset.externalLink = 'true';
+      a.title = ref.note ? `${ref.title} — ${ref.note}` : ref.url;
+      row.appendChild(a);
+    });
+    return row;
   }
 
   function buildCardLauncherControls(project, runtime, variant = 'card') {
@@ -2708,8 +3297,10 @@
     return wrap;
   }
 
-  function buildStackDeckTile(project) {
+  function buildEchelonTile(project) {
     const ownerActive = isOwnerActive();
+    const status = normalizeProjectStatus(project);
+    const tone = getProgressTone(project);
     const isStealth = project.visibility === 'stealth';
     const isGuestStealth = isStealth && !ownerActive;
     const audit = auditProject(project);
@@ -2717,9 +3308,11 @@
 
     const classes = ['stack-tile'];
     if (isStealth) classes.push('is-stealth-tile');
-    if (audit.hasGap && !isGuestStealth) classes.push('has-gap');
+    if (audit.hasGap && !isGuestStealth && status === 'production') classes.push('has-gap');
 
     const card = createEl('article', classes.join(' '));
+    card.dataset.status = status;
+    card.dataset.tone = tone;
 
     const top = createEl('div', 'tile-top');
     const numText = project.priority ? `★ #${project.number}` : `#${project.number}`;
@@ -2731,9 +3324,8 @@
     }
     if (isStealth) {
       right.appendChild(createEl('span', 'stealth-badge mono', ownerActive ? '🔒 СТЕЛС' : '🔒 STEALTH'));
-    } else if (!project.isCollab) {
-      const catLabel = state.categoryMap.get(project.category)?.label || project.category;
-      right.appendChild(createEl('span', 'tile-cat', catLabel));
+    } else if (project.lifecycleStatus) {
+      right.appendChild(buildLifecyclePill(project));
     }
     top.appendChild(right);
     card.appendChild(top);
@@ -2747,23 +3339,23 @@
     }
     card.appendChild(openBtn);
 
+    card.appendChild(buildProgressBar(project, { variant: 'compact' }));
+
+    const domainsRow = buildCardDomainsRow(project, { includeRepo: false });
+    if (domainsRow) {
+      card.appendChild(domainsRow);
+    }
+
     const bottom = createEl('div', 'stack-tile-bottom');
     if (runtime) {
       bottom.appendChild(buildCardLauncherControls(project, runtime, 'compact'));
+    } else if (isStealth && project.lifecycleStatus) {
+      bottom.appendChild(buildLifecyclePill(project));
     } else if (isGuestStealth) {
       bottom.appendChild(createEl('span', 'tile-cat mono', 'Стелс · Тройной замок'));
     } else {
-      const pips = createEl('span', 'pip-row');
-      audit.checks.forEach((check) => {
-        const pip = createEl('span', `pip${check.done ? ' is-filled' : ''}`);
-        pip.title = `${check.fullLabel}: ${check.done ? 'заполнено' : 'пробел'}`;
-        const dot = createEl('span', 'pip-dot');
-        dot.setAttribute('aria-hidden', 'true');
-        pip.appendChild(dot);
-        pip.appendChild(document.createTextNode(check.shortLabel));
-        pips.appendChild(pip);
-      });
-      bottom.appendChild(pips);
+      const catLabel = state.categoryMap.get(project.category)?.label || project.category;
+      bottom.appendChild(createEl('span', 'tile-cat', catLabel));
     }
 
     const rightFlag = createEl('span', 'tile-top-right');
@@ -2779,7 +3371,7 @@
       const flag = createEl(
         'span',
         `tile-gap-flag${audit.hasGap ? '' : ' is-ready'}`,
-        audit.hasGap ? `+${audit.missing.length}` : '✓'
+        audit.hasGap ? `+${Math.max(1, audit.missing.length)}` : '✓'
       );
       flag.title = audit.primaryGapText;
       rightFlag.appendChild(flag);
@@ -2819,9 +3411,13 @@
     openBtn.appendChild(createEl('span', 'momentum-title', project.title));
     card.appendChild(openBtn);
 
+    card.appendChild(buildProgressBar(project, { variant: 'compact' }));
     card.appendChild(createEl('span', 'momentum-summary', project.summary || project.thesis || ''));
 
-    if (runtime) {
+    const refsRow = buildCardReferencesRow(project);
+    if (refsRow) {
+      card.appendChild(refsRow);
+    } else if (runtime) {
       const foot = createEl('div', 'stack-tile-bottom');
       foot.appendChild(buildCardLauncherControls(project, runtime, 'compact'));
       card.appendChild(foot);
@@ -2869,6 +3465,7 @@
     if (ownerActive && isStealth && project.codename) {
       textCol.appendChild(createEl('span', 'idea-chip-sub mono', `снаружи: ${project.codename}`));
     }
+    textCol.appendChild(buildProgressBar(project, { variant: 'chip' }));
     openBtn.appendChild(textCol);
     card.appendChild(openBtn);
 
@@ -2895,6 +3492,8 @@
 
   function buildRichCard(project) {
     const ownerActive = isOwnerActive();
+    const status = normalizeProjectStatus(project);
+    const tone = getProgressTone(project);
     const isStealth = project.visibility === 'stealth';
     const isGuestStealth = isStealth && !ownerActive;
     const audit = auditProject(project);
@@ -2905,7 +3504,8 @@
     if (audit.hasGap && !isGuestStealth) cardClasses.push('has-gap');
 
     const article = createEl('article', cardClasses.join(' '));
-    article.dataset.status = project.status;
+    article.dataset.status = status;
+    article.dataset.tone = tone;
 
     const top = createEl('div', 'tile-top');
     top.appendChild(createEl('span', 'drop-number mono', `#${project.number}`));
@@ -2917,7 +3517,11 @@
     if (isStealth) {
       right.appendChild(createEl('span', 'stealth-badge mono', ownerActive ? '🔒 СТЕЛС' : '🔒 STEALTH'));
     }
-    right.appendChild(buildStatusBadge(project.status));
+    if (project.lifecycleStatus) {
+      right.appendChild(buildLifecyclePill(project));
+    } else {
+      right.appendChild(buildStatusBadge(status));
+    }
     top.appendChild(right);
     article.appendChild(top);
 
@@ -2932,13 +3536,23 @@
       article.appendChild(createEl('p', 'rich-card-codename mono', `снаружи: ${project.codename}`));
     }
 
+    article.appendChild(buildProgressBar(project, { variant: 'card' }));
+
+    const domainsRow = buildCardDomainsRow(project, { includeRepo: true });
+    if (domainsRow) {
+      article.appendChild(domainsRow);
+    }
+
     const summaryText =
       isGuestStealth
         ? project.publicTeaser || project.summary || ''
-        : project.status === 'stack' && project.isPlaceholder
-        ? 'Кейс ещё не описан — кликни, чтобы посмотреть чек-лист пробелов.'
         : project.summary || project.thesis || '';
     article.appendChild(createEl('p', 'rich-card-summary', summaryText));
+
+    const refsRow = buildCardReferencesRow(project);
+    if (refsRow) {
+      article.appendChild(refsRow);
+    }
 
     const strip = createEl('div', 'rich-card-gap-strip');
     if (project.priority) {
@@ -2951,7 +3565,7 @@
           : `🔒 Замок ${project.tripleLock.rfc3161DateShort || '28.11'}`;
       strip.appendChild(createEl('span', 'ready-badge mono', lockBadge));
     }
-    if (project.status === 'stack' && !isGuestStealth) {
+    if ((status === 'production' || status === 'work') && !isGuestStealth) {
       audit.checks.forEach((check) => {
         const pip = createEl('span', `pip${check.done ? ' is-filled' : ''}`);
         const dot = createEl('span', 'pip-dot');
@@ -3034,6 +3648,13 @@
 
     if (isStealth && project.codename) {
       article.appendChild(createEl('p', 'rich-card-codename mono', `снаружи: ${project.codename}`));
+    }
+
+    article.appendChild(buildProgressBar(project, { variant: 'compact' }));
+
+    const domainsRow = buildCardDomainsRow(project, { includeRepo: false });
+    if (domainsRow) {
+      article.appendChild(domainsRow);
     }
 
     const metaStrip = createEl('div', 'local-meta-strip');
@@ -3151,7 +3772,7 @@
 
   function renderWorkbench() {
     if (state.mode === 'local' && !canUseLauncherControls()) {
-      state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'stack' : 'lab';
+      state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'production' : 'lab';
     }
 
     renderAuthAndTopbar();
@@ -3167,8 +3788,10 @@
 
     if (state.mode === 'lab') {
       renderLabSplitDeck(normalizedQuery);
-    } else if (state.mode === 'stack') {
-      renderStackExpanded(normalizedQuery);
+    } else if (state.mode === 'production') {
+      renderProductionExpanded(normalizedQuery);
+    } else if (state.mode === 'work') {
+      renderWorkExpanded(normalizedQuery);
     } else if (state.mode === 'ideas') {
       renderIdeasExpanded(normalizedQuery);
     } else if (state.mode === 'gaps') {
@@ -3179,17 +3802,20 @@
   }
 
   function renderLabSplitDeck(normalizedQuery) {
-    const stackItems = sortProjects(
-      state.projects.filter((p) => p.status === 'stack' && matchesSearch(p, normalizedQuery))
+    const productionItems = sortProjects(
+      state.projects.filter((p) => normalizeProjectStatus(p) === 'production' && matchesSearch(p, normalizedQuery))
+    );
+    const workItems = sortProjects(
+      state.projects.filter((p) => normalizeProjectStatus(p) === 'work' && matchesSearch(p, normalizedQuery))
     );
     const momentumItems = sortProjects(
-      state.projects.filter((p) => p.status === 'momentum' && matchesSearch(p, normalizedQuery))
+      state.projects.filter((p) => normalizeProjectStatus(p) === 'momentum' && matchesSearch(p, normalizedQuery))
     );
     const rawItems = sortProjects(
-      state.projects.filter((p) => p.status === 'idea' && matchesSearch(p, normalizedQuery))
+      state.projects.filter((p) => normalizeProjectStatus(p) === 'idea' && matchesSearch(p, normalizedQuery))
     );
 
-    const visibleAll = [...stackItems, ...momentumItems, ...rawItems];
+    const visibleAll = [...productionItems, ...workItems, ...momentumItems, ...rawItems];
     state.navList = visibleAll;
 
     if (visibleAll.length === 0) {
@@ -3200,47 +3826,78 @@
     dom.emptyState.hidden = true;
     const deck = createEl('div', 'split-deck');
 
-    if (stackItems.length > 0 || !normalizedQuery) {
-      const stackSection = createEl('section', 'deck-section');
-      stackSection.setAttribute('aria-label', 'Стек реализованных проектов');
+    // ECHELON 1: В ПРОДАКШНЕ
+    if (productionItems.length > 0 || !normalizedQuery) {
+      const prodSection = createEl('section', 'deck-section deck-section--production');
+      prodSection.setAttribute('aria-label', 'В продакшне — живые проекты в сети');
 
       const header = createEl('div', 'deck-header');
       const left = createEl('div', 'deck-header-left');
-      const dot = createEl('span', 'status-dot status-dot--stack');
+      const dot = createEl('span', 'status-dot status-dot--production');
       dot.setAttribute('aria-hidden', 'true');
       left.appendChild(dot);
-      left.appendChild(createEl('h2', 'deck-title mono', 'Стек · Реализовано'));
-      left.appendChild(createEl('span', 'deck-count mono', String(stackItems.length)));
+      left.appendChild(createEl('h2', 'deck-title mono', '1 · В продакшне'));
+      left.appendChild(createEl('span', 'deck-count mono', String(productionItems.length)));
       left.appendChild(
-        createEl('span', 'deck-caption', 'Запущенные проекты Узла #01 с чек-листом полноты кейсов')
+        createEl('span', 'deck-caption', 'Живые проекты в сети со своими доменами')
       );
       header.appendChild(left);
 
-      const moreBtn = createEl('button', 'deck-action', 'Открыть стек →');
+      const moreBtn = createEl('button', 'deck-action', 'Открыть продакшн →');
       moreBtn.type = 'button';
-      moreBtn.dataset.switchMode = 'stack';
+      moreBtn.dataset.switchMode = 'production';
       header.appendChild(moreBtn);
-      stackSection.appendChild(header);
+      prodSection.appendChild(header);
 
-      const grid = createEl('div', 'stack-deck-grid');
-      stackItems.forEach((p) => grid.appendChild(buildStackDeckTile(p)));
-      stackSection.appendChild(grid);
-      deck.appendChild(stackSection);
+      const grid = createEl('div', 'echelon-grid--production');
+      productionItems.forEach((p) => grid.appendChild(buildEchelonTile(p)));
+      prodSection.appendChild(grid);
+      deck.appendChild(prodSection);
     }
 
+    // ECHELON 2: В РАБОТЕ / ЛОКАЛЬНО
+    if (workItems.length > 0 || !normalizedQuery) {
+      const workSection = createEl('section', 'deck-section deck-section--work');
+      workSection.setAttribute('aria-label', 'В работе и локальные проекты');
+
+      const header = createEl('div', 'deck-header');
+      const left = createEl('div', 'deck-header-left');
+      const dot = createEl('span', 'status-dot status-dot--work');
+      dot.setAttribute('aria-hidden', 'true');
+      left.appendChild(dot);
+      left.appendChild(createEl('h2', 'deck-title mono', '2 · В работе / Локально'));
+      left.appendChild(createEl('span', 'deck-count mono', String(workItems.length)));
+      left.appendChild(
+        createEl('span', 'deck-caption', 'В разработке, на локальном запуске, на паузе и в архиве к доработке')
+      );
+      header.appendChild(left);
+
+      const moreBtn = createEl('button', 'deck-action', 'Открыть в работе →');
+      moreBtn.type = 'button';
+      moreBtn.dataset.switchMode = 'work';
+      header.appendChild(moreBtn);
+      workSection.appendChild(header);
+
+      const grid = createEl('div', 'echelon-grid--work');
+      workItems.forEach((p) => grid.appendChild(buildEchelonTile(p)));
+      workSection.appendChild(grid);
+      deck.appendChild(workSection);
+    }
+
+    // ECHELON 3: ИДЕИ (РАЗГОН + СЫРЫЕ)
     if (momentumItems.length > 0 || rawItems.length > 0 || !normalizedQuery) {
       const ownerActive = isOwnerActive();
       const stealthInRaw = rawItems.filter((p) => p.visibility === 'stealth').length;
 
-      const ideasSection = createEl('section', 'deck-section');
-      ideasSection.setAttribute('aria-label', 'Сырые идеи и активный разгон');
+      const ideasSection = createEl('section', 'deck-section deck-section--ideas');
+      ideasSection.setAttribute('aria-label', 'Идеи — активный разгон и сырые гипотезы');
 
       const header = createEl('div', 'deck-header');
       const left = createEl('div', 'deck-header-left');
       const dot = createEl('span', 'status-dot status-dot--momentum');
       dot.setAttribute('aria-hidden', 'true');
       left.appendChild(dot);
-      left.appendChild(createEl('h2', 'deck-title mono', 'Идеи и разгон'));
+      left.appendChild(createEl('h2', 'deck-title mono', '3 · Идеи'));
       left.appendChild(createEl('span', 'deck-count mono', String(momentumItems.length + rawItems.length)));
       left.appendChild(
         createEl(
@@ -3282,19 +3939,48 @@
     dom.workbenchContent.appendChild(deck);
   }
 
-  function renderStackExpanded(normalizedQuery) {
+  function renderProductionExpanded(normalizedQuery) {
     const items = sortProjects(
-      state.projects.filter((p) => p.status === 'stack' && matchesSearch(p, normalizedQuery))
+      state.projects.filter((p) => {
+        if (normalizeProjectStatus(p) !== 'production') return false;
+        if (state.productionSubfilter !== 'all' && p.lifecycleStatus !== state.productionSubfilter) {
+          return false;
+        }
+        return matchesSearch(p, normalizedQuery);
+      })
     );
     state.navList = items;
 
     if (items.length === 0) {
-      showEmptyState('В стеке по этому запросу пусто', 'Попробуйте очистить строку поиска.');
+      showEmptyState('В продакшне по этому фильтру пусто', 'Попробуйте переключить подстатус или очистить поиск.');
       return;
     }
 
     dom.emptyState.hidden = true;
-    const grid = createEl('div', 'expanded-grid expanded-grid--stack');
+    const grid = createEl('div', 'expanded-grid');
+    items.forEach((p) => grid.appendChild(buildRichCard(p)));
+    dom.workbenchContent.appendChild(grid);
+  }
+
+  function renderWorkExpanded(normalizedQuery) {
+    const items = sortProjects(
+      state.projects.filter((p) => {
+        if (normalizeProjectStatus(p) !== 'work') return false;
+        if (state.workSubfilter !== 'all' && p.lifecycleStatus !== state.workSubfilter) {
+          return false;
+        }
+        return matchesSearch(p, normalizedQuery);
+      })
+    );
+    state.navList = items;
+
+    if (items.length === 0) {
+      showEmptyState('В работе по этому фильтру пусто', 'Попробуйте переключить подстатус или очистить поиск.');
+      return;
+    }
+
+    dom.emptyState.hidden = true;
+    const grid = createEl('div', 'expanded-grid');
     items.forEach((p) => grid.appendChild(buildRichCard(p)));
     dom.workbenchContent.appendChild(grid);
   }
@@ -3302,9 +3988,10 @@
   function renderIdeasExpanded(normalizedQuery) {
     const items = sortProjects(
       state.projects.filter((p) => {
-        if (p.status === 'stack') return false;
-        if (state.ideaSubfilter === 'momentum' && p.status !== 'momentum') return false;
-        if (state.ideaSubfilter === 'idea' && p.status !== 'idea') return false;
+        const status = normalizeProjectStatus(p);
+        if (status !== 'momentum' && status !== 'idea') return false;
+        if (state.ideaSubfilter === 'momentum' && status !== 'momentum') return false;
+        if (state.ideaSubfilter === 'idea' && status !== 'idea') return false;
         if (state.categoryFilter !== 'all' && p.category !== state.categoryFilter) return false;
         return matchesSearch(p, normalizedQuery);
       })
@@ -3335,7 +4022,7 @@
         hasSearch ? 'В этой группе пробелов нет' : 'Пробелов нет — витрина собрана',
         hasSearch
           ? 'Все карточки в выбранной категории заполнены или не подходят под поиск.'
-          : 'Отличная работа: все кейсы описаны, ссылки добавлены, а идеи разобраны.'
+          : 'Отличная работа: продакшн в порядке, архивы разобраны, кейсы и идеи описаны.'
       );
       return;
     }
@@ -3344,6 +4031,7 @@
     const queue = createEl('div', 'gaps-queue');
 
     items.forEach((project) => {
+      const status = normalizeProjectStatus(project);
       const audit = auditProject(project);
       const isStealth = project.visibility === 'stealth';
       const row = createEl('article', 'gap-queue-row');
@@ -3351,7 +4039,10 @@
       const main = createEl('div', 'gap-queue-main');
       const head = createEl('div', 'gap-queue-head');
       head.appendChild(createEl('span', 'drop-number mono', `#${project.number}`));
-      head.appendChild(buildStatusBadge(project.status));
+      head.appendChild(buildStatusBadge(status));
+      if (project.lifecycleStatus) {
+        head.appendChild(buildLifecyclePill(project));
+      }
       if (isStealth) {
         head.appendChild(createEl('span', 'stealth-badge mono', ownerActive ? '🔒 СТЕЛС' : '🔒 STEALTH'));
       }
@@ -3368,6 +4059,9 @@
       main.appendChild(badges);
       row.appendChild(main);
 
+      const rightBox = createEl('div', 'gap-queue-right');
+      rightBox.appendChild(buildProgressBar(project, { variant: 'queue' }));
+
       const actionBtn = createEl(
         'button',
         `${ownerActive ? 'btn-primary' : 'btn-secondary'} btn-compact gap-queue-fill-btn`,
@@ -3379,7 +4073,8 @@
       } else {
         actionBtn.dataset.openProject = getProjectKey(project);
       }
-      row.appendChild(actionBtn);
+      rightBox.appendChild(actionBtn);
+      row.appendChild(rightBox);
 
       queue.appendChild(row);
     });
@@ -3468,8 +4163,8 @@
 
     const env = state.vaultEnvelope;
     if (dom.authVaultCounts) {
-      const totalCnt = env?.meta?.projectCount || state.publicData?.meta?.counts?.total || 34;
-      const stealthCnt = env?.meta?.stealthCount || state.publicData?.meta?.counts?.stealth || 23;
+      const totalCnt = env?.meta?.projectCount || state.publicData?.meta?.counts?.total || state.projects.length || 34;
+      const stealthCnt = env?.meta?.stealthCount || state.publicData?.meta?.counts?.stealth || 19;
       dom.authVaultCounts.textContent = `${totalCnt} ${pluralRu(totalCnt, 'проект', 'проекта', 'проектов')} · ${stealthCnt} стелс`;
     }
     if (dom.authDemoBox) {
@@ -3569,7 +4264,7 @@
     if (state.guestPreview) {
       deactivateLauncherOwnerSession();
       if (state.mode === 'local') {
-        state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'stack' : 'lab';
+        state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'production' : 'lab';
       }
     }
     rebuildActiveDataset();
@@ -3605,6 +4300,35 @@
     sectionEl.hidden = false;
     const frag = document.createDocumentFragment();
     items.forEach((item) => frag.appendChild(createEl('li', '', item)));
+    listEl.appendChild(frag);
+  }
+
+  function renderReferencesList(sectionEl, listEl, references) {
+    if (!sectionEl || !listEl) return;
+    listEl.textContent = '';
+    const items = extractReferenceItems(references);
+    if (items.length === 0) {
+      sectionEl.hidden = true;
+      return;
+    }
+    sectionEl.hidden = false;
+    const frag = document.createDocumentFragment();
+    items.forEach((ref) => {
+      const li = createEl('li', ref.isLinked ? 'is-reference-linked' : '');
+      if (ref.isLinked && isSafeHttpUrl(ref.url)) {
+        const a = createEl('a', 'reference-link', `${ref.title} ↗`);
+        a.href = ref.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        li.appendChild(a);
+        if (ref.note) {
+          li.appendChild(createEl('span', 'reference-note', `— ${ref.note}`));
+        }
+      } else {
+        li.textContent = ref.note ? `${ref.title} — ${ref.note}` : ref.title;
+      }
+      frag.appendChild(li);
+    });
     listEl.appendChild(frag);
   }
 
@@ -3911,23 +4635,40 @@
     }
     disarmDeleteProject();
     setFieldError(dom.editLiveUrl, dom.editError, '');
+    setFieldError(dom.editLiveUrls, dom.editError, '');
 
     if (state.isEditingInModal && project) {
+      const status = normalizeProjectStatus(project);
+      const lifecycle = project.lifecycleStatus || DEFAULT_LIFECYCLE_BY_STATUS[status] || 'идея';
+      const pct = getProjectProgress(project);
+      const allLiveUrls = getProjectLiveUrls(project, { allowInGuestStealth: true });
+
       if (dom.editTitle) dom.editTitle.value = project.title || '';
       if (dom.editCodename) dom.editCodename.value = project.codename || '';
-      if (dom.editLifecycle) dom.editLifecycle.value = project.lifecycleStatus || 'идея';
+      if (dom.editStatus) dom.editStatus.value = status;
+      if (dom.editLifecycle) {
+        const hasOption = Array.from(dom.editLifecycle.options).some((opt) => opt.value === lifecycle);
+        dom.editLifecycle.value = hasOption ? lifecycle : DEFAULT_LIFECYCLE_BY_STATUS[status] || 'идея';
+      }
+      syncProgressControl(dom.editProgressRange, dom.editProgressNumber, dom.editProgressField, pct, {
+        status,
+        lifecycleStatus: dom.editLifecycle?.value || lifecycle,
+      });
+      if (dom.editProgressNumber) dom.editProgressNumber.value = String(pct);
+
       if (dom.editCategory) dom.editCategory.value = project.category || 'tools-media';
       if (dom.editVisibility) dom.editVisibility.value = project.visibility === 'stealth' ? 'stealth' : 'public';
       if (dom.editPublicTeaser) dom.editPublicTeaser.value = project.publicTeaser || '';
       if (dom.editPrivateNotes) dom.editPrivateNotes.value = project.privateNotes || '';
       if (dom.editSummaryLabel) {
         dom.editSummaryLabel.textContent =
-          project.status === 'stack'
-            ? 'Короткое описание кейса (задача и роль)'
+          status === 'production' || status === 'work'
+            ? 'Короткое описание проекта (задача и роль)'
             : 'Подробный тезис и боль пользователя';
       }
       if (dom.editSummary) dom.editSummary.value = project.isPlaceholder ? '' : project.thesis || project.summary || '';
-      if (dom.editLiveUrl) dom.editLiveUrl.value = project.liveUrl || '';
+      if (dom.editLiveUrl) dom.editLiveUrl.value = allLiveUrls[0]?.url || project.liveUrl || '';
+      if (dom.editLiveUrls) dom.editLiveUrls.value = formatExtraLiveUrlsForEdit(project);
       if (dom.editCollaborators) {
         dom.editCollaborators.value = Array.isArray(project.collaborators) ? project.collaborators.join(', ') : '';
       }
@@ -3941,24 +4682,27 @@
 
   function renderProjectModal(project, startInEditMode = false, options = {}) {
     const ownerActive = isOwnerActive();
+    const status = normalizeProjectStatus(project);
+    const pct = getProjectProgress(project);
+    const tone = getProgressTone(project);
     const isStealth = project.visibility === 'stealth';
     const isGuestStealth = !ownerActive && isStealth;
     const audit = auditProject(project);
 
     dom.dialogNumber.textContent = `#${project.number}`;
 
-    const statusObj = state.statusMap.get(project.status);
-    dom.dialogStatus.className = `status-badge status-badge--${project.status}`;
+    const statusObj = state.statusMap.get(status);
+    dom.dialogStatus.className = `status-badge status-badge--${status}`;
     dom.dialogStatus.textContent = '';
-    const dot = createEl('span', `status-dot status-dot--${project.status}`);
+    const dot = createEl('span', `status-dot status-dot--${status}`);
     dot.setAttribute('aria-hidden', 'true');
     dom.dialogStatus.appendChild(dot);
-    dom.dialogStatus.appendChild(document.createTextNode(statusObj ? statusObj.label : project.status));
+    dom.dialogStatus.appendChild(document.createTextNode(statusObj ? statusObj.label : status));
 
     if (dom.dialogLifecycle) {
-      const lsObj = state.lifecycleMap.get(project.lifecycleStatus);
       dom.dialogLifecycle.hidden = !project.lifecycleStatus;
-      dom.dialogLifecycle.textContent = lsObj ? lsObj.label : project.lifecycleStatus || '';
+      dom.dialogLifecycle.textContent = getLifecycleLabel(project.lifecycleStatus);
+      dom.dialogLifecycle.dataset.tone = tone;
     }
 
     const catObj = state.categoryMap.get(project.category);
@@ -3991,11 +4735,60 @@
       }
     }
 
-    if (!isGuestStealth && isSafeHttpUrl(project.liveUrl)) {
-      dom.dialogLiveLink.href = project.liveUrl.trim();
-      dom.dialogLiveLink.hidden = false;
-    } else {
-      dom.dialogLiveLink.hidden = true;
+    // Multi-domain live links (+ repoUrl) in header
+    if (dom.dialogLiveLinks) {
+      dom.dialogLiveLinks.textContent = '';
+      if (isGuestStealth) {
+        dom.dialogLiveLinks.hidden = true;
+      } else {
+        const urls = getProjectLiveUrls(project);
+        const hasRepo =
+          isSafeHttpUrl(project.repoUrl) && !urls.some((u) => u.url === project.repoUrl.trim());
+        const hasAny = urls.length > 0 || hasRepo;
+        dom.dialogLiveLinks.hidden = !hasAny;
+
+        urls.forEach((item) => {
+          const a = createEl(
+            'a',
+            'btn-secondary btn-compact dialog-live-link dialog-live-link--primary mono',
+            `${item.label || formatUrlHost(item.url)} ↗`
+          );
+          a.href = item.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.title = `Открыть ${item.url} в новой вкладке`;
+          dom.dialogLiveLinks.appendChild(a);
+        });
+
+        if (hasRepo) {
+          const repoA = createEl('a', 'btn-secondary btn-compact dialog-live-link mono', 'GitHub ↗');
+          repoA.href = project.repoUrl.trim();
+          repoA.target = '_blank';
+          repoA.rel = 'noopener noreferrer';
+          repoA.title = `Открыть репозиторий ${project.repoUrl.trim()}`;
+          dom.dialogLiveLinks.appendChild(repoA);
+        }
+      }
+    }
+
+    // Progress bar inside Inspector (visible in both Guest and Owner modes)
+    if (dom.dialogProgressBox) {
+      dom.dialogProgressBox.dataset.tone = tone;
+      const lsLabel = getLifecycleLabel(project.lifecycleStatus) || (statusObj ? statusObj.label : status);
+      if (dom.dialogProgressStatus) {
+        dom.dialogProgressStatus.textContent = lsLabel;
+      }
+      if (dom.dialogProgressBar) {
+        dom.dialogProgressBar.setAttribute('aria-label', `Готовность проекта «${project.title}»`);
+        dom.dialogProgressBar.setAttribute('aria-valuenow', String(pct));
+        dom.dialogProgressBar.setAttribute('aria-valuetext', `${pct}% · ${lsLabel}`);
+      }
+      if (dom.dialogProgressFill) {
+        dom.dialogProgressFill.style.width = `${pct}%`;
+      }
+      if (dom.dialogProgressPct) {
+        dom.dialogProgressPct.textContent = `${pct}%`;
+      }
     }
 
     // Owner-only live Privacy Toggle bar
@@ -4102,7 +4895,7 @@
       }
 
       populateList(dom.dialogMechanicsSection, dom.dialogMechanicsList, project.mechanics);
-      populateList(dom.dialogReferencesSection, dom.dialogReferencesList, project.references);
+      renderReferencesList(dom.dialogReferencesSection, dom.dialogReferencesList, project.references);
       populateList(dom.dialogQuestionsSection, dom.dialogQuestionsList, project.validationQuestions);
 
       if (project.nextStep) {
@@ -4213,23 +5006,35 @@
     const project = findProjectByKey(state.activeProjectKey);
     if (!project) return;
 
+    setFieldError(dom.editLiveUrl, dom.editError, '');
+    setFieldError(dom.editLiveUrls, dom.editError, '');
+
     const nextTitle = (dom.editTitle?.value || '').trim();
     if (nextTitle.length < 2) {
-      setFieldError(dom.editLiveUrl, dom.editError, 'Название должно содержать минимум 2 символа.');
+      setFieldError(dom.editTitle, dom.editError, 'Название должно содержать минимум 2 символа.');
       dom.editTitle?.focus();
       return;
     }
+    setFieldError(dom.editTitle, dom.editError, '');
 
-    const liveUrlRaw = (dom.editLiveUrl?.value || '').trim();
-    if (liveUrlRaw && !isSafeHttpUrl(liveUrlRaw)) {
-      setFieldError(dom.editLiveUrl, dom.editError, 'Ссылка должна начинаться с https:// или http://');
-      dom.editLiveUrl?.focus();
+    const parsedUrls = parseLiveUrlsInput(
+      dom.editLiveUrl?.value || '',
+      dom.editLiveUrls?.value || '',
+      project.liveUrls
+    );
+    if (!parsedUrls.ok) {
+      const targetField = parsedUrls.field === 'extra' ? dom.editLiveUrls : dom.editLiveUrl;
+      setFieldError(targetField, dom.editError, parsedUrls.error);
+      targetField?.focus();
       return;
     }
-    setFieldError(dom.editLiveUrl, dom.editError, '');
 
-    const nextLifecycle = dom.editLifecycle.value;
-    const nextDeckStatus = resolveDeckStatus(nextLifecycle);
+    const nextLifecycle = dom.editLifecycle?.value || project.lifecycleStatus || 'идея';
+    const nextDeckStatus = dom.editStatus?.value || resolveDeckStatus(nextLifecycle);
+    const nextProgress = clampProgress(
+      dom.editProgressNumber?.value ?? dom.editProgressRange?.value,
+      getProjectProgress(project)
+    );
     const nextCategory = dom.editCategory.value;
     const nextVisibility = dom.editVisibility.value === 'stealth' ? 'stealth' : 'public';
     const nextCodename = (dom.editCodename?.value || '').trim() || project.codename || suggestCodename();
@@ -4254,11 +5059,13 @@
       codename: nextCodename,
       lifecycleStatus: nextLifecycle,
       status: nextDeckStatus,
+      progress: nextProgress,
       category: nextCategory,
       visibility: nextVisibility,
       publicTeaser: nextTeaser,
       privateNotes: nextPrivateNotes,
-      liveUrl: liveUrlRaw,
+      liveUrl: parsedUrls.liveUrl,
+      liveUrls: parsedUrls.liveUrls,
       outcome: outcomeVal,
       collaborators: collabArr.length ? collabArr : ['@nikabargin'],
       isCollab: collabArr.length > 1,
@@ -4283,7 +5090,7 @@
       renderProjectModal(updated, false);
     }
 
-    showToast(`#${project.number} «${nextTitle}» сохранено в сейфе · Экспорт готов`);
+    showToast(`#${project.number} «${nextTitle}» (${nextProgress}%) сохранено · Экспорт готов`);
     announce('Изменения сохранены локально.');
   }
 
@@ -4422,7 +5229,17 @@
 
     if (!dom.addIdeaDialog || !dom.addIdeaForm) return;
     dom.addIdeaForm.reset();
+    state.addProgressTouched = false;
     setFieldError(dom.ideaTitleInput, dom.ideaTitleError, '');
+    setFieldError(dom.ideaLiveUrlInput, dom.ideaUrlError, '');
+    setFieldError(dom.ideaLiveUrlsInput, dom.ideaUrlError, '');
+    if (dom.ideaStatusInput) dom.ideaStatusInput.value = 'idea';
+    if (dom.ideaLifecycleInput) dom.ideaLifecycleInput.value = 'идея';
+    syncProgressControl(dom.ideaProgressRange, dom.ideaProgressNumber, dom.ideaProgressField, 10, {
+      status: 'idea',
+      lifecycleStatus: 'идея',
+    });
+    if (dom.ideaProgressNumber) dom.ideaProgressNumber.value = '10';
     if (dom.ideaStealthSwitch) {
       dom.ideaStealthSwitch.checked = true;
       dom.ideaStealthSwitch.setAttribute('aria-checked', 'true');
@@ -4446,9 +5263,26 @@
       return;
     }
     setFieldError(dom.ideaTitleInput, dom.ideaTitleError, '');
+    setFieldError(dom.ideaLiveUrlInput, dom.ideaUrlError, '');
+    setFieldError(dom.ideaLiveUrlsInput, dom.ideaUrlError, '');
+
+    const parsedUrls = parseLiveUrlsInput(
+      dom.ideaLiveUrlInput?.value || '',
+      dom.ideaLiveUrlsInput?.value || ''
+    );
+    if (!parsedUrls.ok) {
+      const targetField = parsedUrls.field === 'extra' ? dom.ideaLiveUrlsInput : dom.ideaLiveUrlInput;
+      setFieldError(targetField, dom.ideaUrlError, parsedUrls.error);
+      targetField?.focus();
+      return;
+    }
 
     const lifecycleStatus = dom.ideaLifecycleInput?.value || 'идея';
-    const status = resolveDeckStatus(lifecycleStatus);
+    const status = dom.ideaStatusInput?.value || resolveDeckStatus(lifecycleStatus);
+    const progress = clampProgress(
+      dom.ideaProgressNumber?.value ?? dom.ideaProgressRange?.value,
+      DEFAULT_PROGRESS_BY_LIFECYCLE[lifecycleStatus] ?? 10
+    );
     const category = dom.ideaCategoryInput?.value || 'tools-media';
     const isStealth = Boolean(dom.ideaStealthSwitch?.checked);
     const codename = (dom.ideaCodenameInput?.value || '').trim() || suggestCodename();
@@ -4480,10 +5314,12 @@
       title,
       status,
       lifecycleStatus,
+      progress,
       category,
-      isPlaceholder: !hasNotes,
+      isPlaceholder: !hasNotes && (status === 'idea' || status === 'momentum'),
       priority,
-      liveUrl: '',
+      liveUrl: parsedUrls.liveUrl,
+      liveUrls: parsedUrls.liveUrls,
       outcome: '',
       summary: hasNotes ? privateNotes : publicTeaser,
       thesis: hasNotes ? privateNotes : publicTeaser,
@@ -4511,7 +5347,7 @@
 
     dom.addIdeaDialog.close();
     renderWorkbench();
-    showToast(`#${nextNumber} «${title}» добавлено в сейф (${isStealth ? codename : 'Публичный'})`);
+    showToast(`#${nextNumber} «${title}» (${progress}%) добавлено в сейф (${isStealth ? codename : 'Публичный'})`);
     announce(`Добавлен проект ${title}.`);
   }
 
@@ -4624,7 +5460,8 @@
     }
 
     if (window.innerWidth < MOBILE_BREAKPOINT) {
-      state.mobileTab = target === 'network' ? 'network' : state.mobileTab === 'network' ? 'stack' : state.mobileTab;
+      state.mobileTab =
+        target === 'network' ? 'network' : state.mobileTab === 'network' ? 'production' : state.mobileTab;
     }
 
     if (updateHash) {
@@ -4644,8 +5481,9 @@
   }
 
   function switchMode(nextMode, options = {}) {
+    if (nextMode === 'stack') nextMode = 'production';
     if (nextMode === 'local' && !canUseLauncherControls()) {
-      nextMode = window.innerWidth < MOBILE_BREAKPOINT ? 'stack' : 'lab';
+      nextMode = window.innerWidth < MOBILE_BREAKPOINT ? 'production' : 'lab';
     }
     state.layer = 'lab';
     state.mode = nextMode;
@@ -4659,7 +5497,7 @@
     }
 
     if (window.innerWidth < MOBILE_BREAKPOINT) {
-      state.mobileTab = nextMode === 'lab' || nextMode === 'local' ? 'stack' : nextMode;
+      state.mobileTab = nextMode === 'lab' || nextMode === 'local' ? 'production' : nextMode;
     }
 
     renderWorkbench();
@@ -4667,8 +5505,10 @@
   }
 
   function resetAllFilters() {
-    state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'stack' : 'lab';
-    state.mobileTab = 'stack';
+    state.mode = window.innerWidth < MOBILE_BREAKPOINT ? 'production' : 'lab';
+    state.mobileTab = 'production';
+    state.productionSubfilter = 'all';
+    state.workSubfilter = 'all';
     state.ideaSubfilter = 'all';
     state.localSubfilter = 'all';
     state.categoryFilter = 'all';
@@ -4806,6 +5646,18 @@
 
     // Subfilters
     dom.subfilterPrimary?.addEventListener('click', (event) => {
+      const prodBtn = event.target.closest('[data-prod-sub]');
+      if (prodBtn) {
+        state.productionSubfilter = prodBtn.dataset.prodSub;
+        renderWorkbench();
+        return;
+      }
+      const workBtn = event.target.closest('[data-work-sub]');
+      if (workBtn) {
+        state.workSubfilter = workBtn.dataset.workSub;
+        renderWorkbench();
+        return;
+      }
       const ideaBtn = event.target.closest('[data-idea-sub]');
       if (ideaBtn) {
         state.ideaSubfilter = ideaBtn.dataset.ideaSub;
@@ -4875,6 +5727,11 @@
     // Delegated clicks inside Lab Workbench AND Network Projects Grid
     [dom.workbenchContent, dom.networkProjectsGrid].forEach((container) => {
       container?.addEventListener('click', (event) => {
+        const externalLink = event.target.closest('a[href]');
+        if (externalLink) {
+          event.stopPropagation();
+          return;
+        }
         const launchStartBtn = event.target.closest('[data-launcher-start]');
         if (launchStartBtn) {
           event.stopPropagation();
@@ -5047,6 +5904,50 @@
     });
     dom.inspectorEditForm?.addEventListener('submit', handleInspectorEditSubmit);
 
+    // Edit form: two-way progress slider <-> number sync & status <-> lifecycle sync
+    const syncEditProgressUi = (rawValue) => {
+      syncProgressControl(dom.editProgressRange, dom.editProgressNumber, dom.editProgressField, rawValue, {
+        status: dom.editStatus?.value,
+        lifecycleStatus: dom.editLifecycle?.value,
+      });
+    };
+    dom.editProgressRange?.addEventListener('input', () => {
+      const pct = syncProgressControl(
+        dom.editProgressRange,
+        dom.editProgressNumber,
+        dom.editProgressField,
+        dom.editProgressRange.value,
+        { status: dom.editStatus?.value, lifecycleStatus: dom.editLifecycle?.value }
+      );
+      if (dom.editProgressNumber) dom.editProgressNumber.value = String(pct);
+    });
+    dom.editProgressNumber?.addEventListener('input', () => {
+      if (dom.editProgressNumber.value === '') return;
+      syncEditProgressUi(dom.editProgressNumber.value);
+    });
+    dom.editProgressNumber?.addEventListener('blur', () => {
+      const pct = clampProgress(dom.editProgressNumber.value, 0);
+      dom.editProgressNumber.value = String(pct);
+      syncEditProgressUi(pct);
+    });
+    dom.editLifecycle?.addEventListener('change', () => {
+      const nextStatus = resolveDeckStatus(dom.editLifecycle.value);
+      if (dom.editStatus) dom.editStatus.value = nextStatus;
+      syncEditProgressUi(dom.editProgressNumber?.value ?? dom.editProgressRange?.value ?? 0);
+    });
+    dom.editStatus?.addEventListener('change', () => {
+      const nextStatus = dom.editStatus.value;
+      if (dom.editLifecycle && resolveDeckStatus(dom.editLifecycle.value) !== nextStatus) {
+        dom.editLifecycle.value = DEFAULT_LIFECYCLE_BY_STATUS[nextStatus] || 'идея';
+      }
+      syncEditProgressUi(dom.editProgressNumber?.value ?? dom.editProgressRange?.value ?? 0);
+    });
+    [dom.editLiveUrl, dom.editLiveUrls].forEach((el) => {
+      el?.addEventListener('input', () => {
+        setFieldError(el, dom.editError, '');
+      });
+    });
+
     dom.dialogCopyPath?.addEventListener('click', async () => {
       const val = dom.dialogCopyPath.dataset.copyValue;
       if (!val) return;
@@ -5124,6 +6025,65 @@
         setFieldError(dom.ideaTitleInput, dom.ideaTitleError, '');
       }
     });
+    [dom.ideaLiveUrlInput, dom.ideaLiveUrlsInput].forEach((el) => {
+      el?.addEventListener('input', () => {
+        setFieldError(el, dom.ideaUrlError, '');
+      });
+    });
+
+    const syncAddProgressUi = (rawValue) => {
+      syncProgressControl(dom.ideaProgressRange, dom.ideaProgressNumber, dom.ideaProgressField, rawValue, {
+        status: dom.ideaStatusInput?.value,
+        lifecycleStatus: dom.ideaLifecycleInput?.value,
+      });
+    };
+    dom.ideaProgressRange?.addEventListener('input', () => {
+      state.addProgressTouched = true;
+      const pct = syncProgressControl(
+        dom.ideaProgressRange,
+        dom.ideaProgressNumber,
+        dom.ideaProgressField,
+        dom.ideaProgressRange.value,
+        { status: dom.ideaStatusInput?.value, lifecycleStatus: dom.ideaLifecycleInput?.value }
+      );
+      if (dom.ideaProgressNumber) dom.ideaProgressNumber.value = String(pct);
+    });
+    dom.ideaProgressNumber?.addEventListener('input', () => {
+      state.addProgressTouched = true;
+      if (dom.ideaProgressNumber.value === '') return;
+      syncAddProgressUi(dom.ideaProgressNumber.value);
+    });
+    dom.ideaProgressNumber?.addEventListener('blur', () => {
+      const pct = clampProgress(dom.ideaProgressNumber.value, 0);
+      dom.ideaProgressNumber.value = String(pct);
+      syncAddProgressUi(pct);
+    });
+    dom.ideaLifecycleInput?.addEventListener('change', () => {
+      const ls = dom.ideaLifecycleInput.value;
+      const nextStatus = resolveDeckStatus(ls);
+      if (dom.ideaStatusInput) dom.ideaStatusInput.value = nextStatus;
+      if (!state.addProgressTouched && ls in DEFAULT_PROGRESS_BY_LIFECYCLE) {
+        const defPct = DEFAULT_PROGRESS_BY_LIFECYCLE[ls];
+        if (dom.ideaProgressNumber) dom.ideaProgressNumber.value = String(defPct);
+        syncAddProgressUi(defPct);
+      } else {
+        syncAddProgressUi(dom.ideaProgressNumber?.value ?? dom.ideaProgressRange?.value ?? 10);
+      }
+    });
+    dom.ideaStatusInput?.addEventListener('change', () => {
+      const nextStatus = dom.ideaStatusInput.value;
+      if (dom.ideaLifecycleInput && resolveDeckStatus(dom.ideaLifecycleInput.value) !== nextStatus) {
+        const defLs = DEFAULT_LIFECYCLE_BY_STATUS[nextStatus] || 'идея';
+        dom.ideaLifecycleInput.value = defLs;
+        if (!state.addProgressTouched && defLs in DEFAULT_PROGRESS_BY_LIFECYCLE) {
+          const defPct = DEFAULT_PROGRESS_BY_LIFECYCLE[defLs];
+          if (dom.ideaProgressNumber) dom.ideaProgressNumber.value = String(defPct);
+          syncAddProgressUi(defPct);
+          return;
+        }
+      }
+      syncAddProgressUi(dom.ideaProgressNumber?.value ?? dom.ideaProgressRange?.value ?? 10);
+    });
 
     // About modal
     bindDialogBehavior(dom.aboutDialog);
@@ -5144,8 +6104,8 @@
           state.mode = 'lab';
           renderWorkbench();
         } else if (!e.matches && state.layer === 'lab' && state.mode === 'lab') {
-          state.mode = 'stack';
-          state.mobileTab = 'stack';
+          state.mode = 'production';
+          state.mobileTab = 'production';
           renderWorkbench();
         }
       });
@@ -5168,8 +6128,8 @@
       rebuildActiveDataset();
 
       if (window.innerWidth < MOBILE_BREAKPOINT) {
-        state.mode = 'stack';
-        state.mobileTab = state.layer === 'network' ? 'network' : 'stack';
+        state.mode = 'production';
+        state.mobileTab = state.layer === 'network' ? 'network' : 'production';
       }
 
       renderProfile();

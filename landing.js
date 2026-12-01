@@ -135,16 +135,17 @@
     const shaShort = lock.snapshotSha256Short || '41f5b79a…4a53';
     const tsaProvider = lock.rfc3161Provider || 'FreeTSA';
     const total = Number.isFinite(counts.total) ? counts.total : 34;
-    const stack = Number.isFinite(counts.stack) ? counts.stack : 14;
-    const momentum = Number.isFinite(counts.momentum) ? counts.momentum : 3;
-    const stealth = Number.isFinite(counts.stealth) ? counts.stealth : 23;
+    const production = Number.isFinite(counts.production) ? counts.production : 7;
+    const work = Number.isFinite(counts.work) ? counts.work : 15;
+    const stealth = Number.isFinite(counts.stealth) ? counts.stealth : 19;
 
     setText(
       'hero-status-text',
       `Сеть активна · LAB #01 кипит сейчас · Тройной замок BTC ${btcBlock}`
     );
     setText('stat-total', total);
-    setText('stat-active', `${stack} + ${momentum}`);
+    setText('stat-production', production);
+    setText('stat-work', work);
     setText('stat-stealth', stealth);
     setText('stat-btc', btcBlock);
 
@@ -268,10 +269,10 @@
         const dl = el('dl', 'lab-metrics mono');
         dl.setAttribute('aria-label', `Показатели ${node.code || 'лаборатории'}`);
         const metrics = [
-          ['Всего', counts.total ?? 34],
-          ['В стеке', counts.stack ?? 14],
-          ['Разгон', counts.momentum ?? 3],
-          ['Стелс', counts.stealth ?? 23],
+          ['Всего', Number.isFinite(counts.total) ? counts.total : 34],
+          ['В продакшне', Number.isFinite(counts.production) ? counts.production : 7],
+          ['В работе', Number.isFinite(counts.work) ? counts.work : 15],
+          ['Стелс', Number.isFinite(counts.stealth) ? counts.stealth : 19],
         ];
         for (const [label, val] of metrics) {
           const wrap = document.createElement('div');
@@ -313,6 +314,153 @@
     }
   }
 
+  function normalizeProgress(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return 0;
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  function getProjectLiveLinks(project) {
+    if (!project || project.visibility === 'stealth') return [];
+    const links = [];
+    const seen = new Set();
+
+    const pushLink = (rawUrl, rawLabel) => {
+      const href = safeExternalUrl(rawUrl);
+      if (!href || seen.has(href)) return;
+      seen.add(href);
+      let host = '';
+      try {
+        host = new URL(href).host.replace(/^www\./, '');
+      } catch {
+        host = href;
+      }
+      const label = typeof rawLabel === 'string' && rawLabel.trim() ? rawLabel.trim() : host;
+      links.push({ href, host, label });
+    };
+
+    if (Array.isArray(project.liveUrls) && project.liveUrls.length > 0) {
+      for (const entry of project.liveUrls) {
+        if (typeof entry === 'string') {
+          pushLink(entry, '');
+        } else if (entry && typeof entry === 'object') {
+          pushLink(entry.url, entry.label);
+        }
+      }
+    }
+
+    if (links.length === 0 && project.liveUrl) {
+      pushLink(project.liveUrl, '');
+    }
+
+    return links;
+  }
+
+  function getShowcaseBadge(project, progress) {
+    if (project.visibility === 'stealth') {
+      return {
+        badgeClass: 'project-badge project-badge--stealth',
+        fillClass: 'project-progress-fill project-progress-fill--stealth',
+        label: 'Стелс · Запечатано',
+      };
+    }
+
+    if (project.status === 'production') {
+      let label = 'В продакшне';
+      if (project.lifecycleStatus === 'ждет редизайна') {
+        label = 'В продакшне · Редизайн';
+      } else if (project.lifecycleStatus === 'нужен код') {
+        label = 'В продакшне · Нужен код';
+      }
+      return {
+        badgeClass: 'project-badge project-badge--production',
+        fillClass: 'project-progress-fill project-progress-fill--production',
+        label,
+      };
+    }
+
+    if (project.status === 'momentum') {
+      return {
+        badgeClass: 'project-badge project-badge--momentum',
+        fillClass: 'project-progress-fill project-progress-fill--momentum',
+        label: `Разгон · ${progress}%`,
+      };
+    }
+
+    if (project.status === 'idea') {
+      return {
+        badgeClass: 'project-badge project-badge--work',
+        fillClass: 'project-progress-fill project-progress-fill--work',
+        label: `Идея · ${progress}%`,
+      };
+    }
+
+    return {
+      badgeClass: 'project-badge project-badge--work',
+      fillClass: 'project-progress-fill project-progress-fill--work',
+      label: `В работе · ${progress}%`,
+    };
+  }
+
+  function collectShowcaseTags(project, liveLinks) {
+    const linkHosts = new Set(liveLinks.map((item) => item.host.toLowerCase()));
+    const result = [];
+    const seen = new Set();
+
+    const addTag = (raw, isCollab) => {
+      if (typeof raw !== 'string') return;
+      const text = raw.trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+      if (seen.has(lower)) return;
+      if (linkHosts.has(lower)) return;
+      if (/^готовность\s+\d+%$/i.test(text)) return;
+      if (lower === 'в проде' || lower === 'продакшн' || lower === 'в разработке') return;
+      seen.add(lower);
+      result.push({ text, isCollab: Boolean(isCollab) });
+    };
+
+    if (project.isCollab && project.publicCollabLabel) {
+      addTag(project.publicCollabLabel, true);
+    }
+
+    if (Array.isArray(project.highlights)) {
+      for (const item of project.highlights) {
+        if (result.length >= 3) break;
+        addTag(item, false);
+      }
+    }
+
+    if (result.length < 3 && Array.isArray(project.tags)) {
+      for (const item of project.tags) {
+        if (result.length >= 3) break;
+        addTag(item, false);
+      }
+    }
+
+    return result.slice(0, 3);
+  }
+
+  function createProgressNode(progress, fillClass) {
+    const wrap = el('div', 'project-progress');
+    const head = el('div', 'project-progress-head mono');
+    head.append(el('span', '', 'Готовность'), el('span', 'tabular', `${progress}%`));
+
+    const track = el('div', 'project-progress-track');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-valuenow', String(progress));
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-label', `Готовность: ${progress}%`);
+
+    const fill = el('span', fillClass);
+    fill.style.width = `${progress}%`;
+    track.append(fill);
+
+    wrap.append(head, track);
+    return wrap;
+  }
+
   function hydrateShowcase(data) {
     const grid = document.getElementById('showcase-grid');
     const projects = Array.isArray(data.projects) ? data.projects : null;
@@ -321,19 +469,22 @@
     const lock = (data.meta && data.meta.tripleLock) || {};
     const btcBlock = lock.btcBlockHeight ? `#${lock.btcBlockHeight}` : '#977917';
 
-    // Select 4 flagship public projects strictly from public feed
+    // Select flagship public production + active work projects strictly from public feed
     const preferredPublicIds = [
-      'bbr-shop',
-      'albom-kozh',
-      'generator-igr-pod-zadachu',
+      'bbr-shop-live',
+      'bbr-blog-landings',
+      'sveryatel-snimatel',
+      'shmelev-wed',
       'sait-kastoma',
+      'albom-kozh',
+      'readyengine',
     ];
     const selectedPublic = [];
     for (const id of preferredPublicIds) {
       const match = projects.find((p) => p.id === id && p.visibility === 'public');
       if (match) selectedPublic.push(match);
     }
-    if (selectedPublic.length < 4) {
+    if (selectedPublic.length < preferredPublicIds.length) {
       for (const p of projects) {
         if (
           p.visibility === 'public' &&
@@ -341,17 +492,15 @@
           !selectedPublic.includes(p)
         ) {
           selectedPublic.push(p);
-          if (selectedPublic.length >= 4) break;
+          if (selectedPublic.length >= preferredPublicIds.length) break;
         }
       }
     }
 
-    // Select 1 demonstrative stealth project (strictly codename + publicTeaser, NEVER private names)
-    const stealthCard =
-      projects.find((p) => p.visibility === 'stealth' && p.codename === 'Project Zeta') ||
-      projects.find((p) => p.visibility === 'stealth');
+    // Select 1 demonstrative stealth project dynamically (strictly codename + publicTeaser, NEVER private names)
+    const stealthCard = projects.find((p) => p.visibility === 'stealth');
 
-    const cards = [...selectedPublic.slice(0, 4)];
+    const cards = [...selectedPublic.slice(0, preferredPublicIds.length)];
     if (stealthCard) cards.push(stealthCard);
 
     if (cards.length === 0) return;
@@ -359,7 +508,8 @@
 
     for (const project of cards) {
       const isStealth = project.visibility === 'stealth';
-      const isMomentum = project.status === 'momentum';
+      const progress = normalizeProgress(project.progress);
+      const badge = getShowcaseBadge(project, progress);
       const article = el(
         'article',
         `project-card${isStealth ? ' project-card--stealth' : ''} reveal`
@@ -367,20 +517,8 @@
 
       // Top bar
       const top = el('div', 'project-card-top mono');
-      const badgeClass = isStealth
-        ? 'project-badge project-badge--stealth'
-        : isMomentum
-          ? 'project-badge project-badge--momentum'
-          : 'project-badge project-badge--stack';
-      const badgeLabel = isStealth
-        ? 'Стелс-режим · Запечатано'
-        : isMomentum
-          ? 'В разгоне · Приоритет'
-          : project.repoUrl
-            ? 'Запущен · Open-Source'
-            : 'Запущен · Стек';
       top.append(
-        el('span', badgeClass, badgeLabel),
+        el('span', badge.badgeClass, badge.label),
         el('span', 'project-num', project.number ? `#${project.number}` : '')
       );
       article.append(top);
@@ -393,7 +531,11 @@
         ? (project.publicTeaser || 'Название и механики скрыты в клиентском Стелс-сейфе под Тройным замком.')
         : (project.summary || project.publicTeaser || '');
 
-      article.append(el('h3', '', displayTitle), el('p', '', displayBody));
+      article.append(
+        el('h3', '', displayTitle),
+        el('p', '', displayBody),
+        createProgressNode(progress, badge.fillClass)
+      );
 
       if (isStealth) {
         const lockRow = el('div', 'stealth-lock-row mono');
@@ -403,33 +545,32 @@
         );
         article.append(lockRow);
       } else {
+        const liveLinks = getProjectLiveLinks(project);
+        const tags = collectShowcaseTags(project, liveLinks);
         const foot = el('div', 'project-card-foot');
-        const tagsSource =
-          Array.isArray(project.highlights) && project.highlights.length > 0
-            ? project.highlights.slice(0, 3)
-            : Array.isArray(project.tags)
-              ? project.tags.slice(0, 3)
-              : [];
 
-        if (tagsSource.length > 0) {
+        if (tags.length > 0) {
           const ul = el('ul', 'tag-list');
           ul.setAttribute('role', 'list');
-          for (const item of tagsSource) {
-            ul.append(el('li', '', item));
+          for (const item of tags) {
+            ul.append(el('li', item.isCollab ? 'tag-collab' : '', item.text));
           }
           foot.append(ul);
         }
 
-        const safeUrl = safeExternalUrl(project.liveUrl);
-        if (safeUrl) {
-          const link = el('a', 'project-live-link');
-          link.href = safeUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          const host = new URL(safeUrl).host.replace(/^www\./, '');
-          link.textContent = `${host} ↗`;
-          foot.append(link);
+        if (liveLinks.length > 0) {
+          const linksWrap = el('div', 'project-links');
+          for (const item of liveLinks) {
+            const link = el('a', 'project-live-link');
+            link.href = item.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = `${item.label} ↗`;
+            linksWrap.append(link);
+          }
+          foot.append(linksWrap);
         }
+
         article.append(foot);
       }
 

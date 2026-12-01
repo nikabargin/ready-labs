@@ -25,7 +25,7 @@
   <script defer src="./data/vault-enc-data.js"></script>
   <script defer src="./app.js"></script>
 </head>
-<body data-layer="lab" data-mobile-panel="stack" data-auth-mode="guest">
+<body data-layer="lab" data-mobile-panel="production" data-auth-mode="guest">
   <a class="skip-link" href="#main-console">Перейти к рабочему пульту</a>
 
   <div class="lab-shell">
@@ -245,10 +245,10 @@
         <div class="network-workbench">
           <div class="network-bar">
             <div class="network-telemetry" id="network-telemetry">
-              <span class="telemetry-chip mono" id="net-stat-nodes">Узлы: 1 активен · 2 в сборке</span>
+              <span class="telemetry-chip mono" id="net-stat-nodes">Узлы: 1 активен · 5 в сборке</span>
               <span class="telemetry-chip mono" id="net-stat-projects">Проектов: 34</span>
               <span class="telemetry-chip mono" id="net-stat-collabs">⇄ Коллаб: 7</span>
-              <span class="telemetry-chip telemetry-chip--stealth mono" id="net-stat-stealth">🔒 Стелс: 23</span>
+              <span class="telemetry-chip telemetry-chip--stealth mono" id="net-stat-stealth">🔒 Стелс: 19</span>
             </div>
 
             <button
@@ -399,14 +399,18 @@
           </div>
 
           <div class="workbench-bar">
-            <div class="mode-tabs" id="mode-tabs" role="group" aria-label="Режимы просмотра лаборатории">
+            <div class="mode-tabs" id="mode-tabs" role="group" aria-label="Эшелоны и режимы просмотра лаборатории">
               <button type="button" class="mode-tab" data-mode="lab" aria-pressed="true">
-                <span>Лаборатория</span>
+                <span>Все</span>
                 <span class="tab-count mono" data-count="total">—</span>
               </button>
-              <button type="button" class="mode-tab" data-mode="stack" aria-pressed="false">
-                <span>Стек</span>
-                <span class="tab-count mono" data-count="stack">—</span>
+              <button type="button" class="mode-tab mode-tab--production" data-mode="production" aria-pressed="false">
+                <span>В продакшне</span>
+                <span class="tab-count mono" data-count="production">—</span>
+              </button>
+              <button type="button" class="mode-tab mode-tab--work" data-mode="work" aria-pressed="false">
+                <span>В работе</span>
+                <span class="tab-count mono" data-count="work">—</span>
               </button>
               <button type="button" class="mode-tab" data-mode="ideas" aria-pressed="false">
                 <span>Идеи</span>
@@ -431,13 +435,13 @@
             </div>
 
             <div class="workbench-bar-right">
-              <div class="readiness-meter" title="Процент заполненности витрины и карточек">
-                <span class="readiness-label">Витрина</span>
+              <div class="readiness-meter" title="Средняя готовность проектов лаборатории (0–100%)">
+                <span class="readiness-label">Готовность</span>
                 <div
                   class="progress-track"
                   id="readiness-bar"
                   role="progressbar"
-                  aria-label="Заполненность витрины"
+                  aria-label="Средняя готовность проектов лаборатории"
                   aria-valuemin="0"
                   aria-valuemax="100"
                   aria-valuenow="0"
@@ -518,13 +522,13 @@
         <span class="mobile-tab-label">Сеть</span>
         <span class="mobile-tab-count mono">RL</span>
       </button>
-      <button type="button" class="mobile-tab" data-mobile-tab="profile" aria-pressed="false">
-        <span class="mobile-tab-label">Профиль</span>
-        <span class="mobile-tab-count mono">#01</span>
+      <button type="button" class="mobile-tab" data-mobile-tab="production" aria-pressed="true">
+        <span class="mobile-tab-label">Прод</span>
+        <span class="mobile-tab-count mono" data-count="production">—</span>
       </button>
-      <button type="button" class="mobile-tab" data-mobile-tab="stack" aria-pressed="true">
-        <span class="mobile-tab-label">Стек</span>
-        <span class="mobile-tab-count mono" data-count="stack">—</span>
+      <button type="button" class="mobile-tab" data-mobile-tab="work" aria-pressed="false">
+        <span class="mobile-tab-label">Работа</span>
+        <span class="mobile-tab-count mono" data-count="work">—</span>
       </button>
       <button type="button" class="mobile-tab" data-mobile-tab="ideas" aria-pressed="false">
         <span class="mobile-tab-label">Идеи</span>
@@ -533,6 +537,10 @@
       <button type="button" class="mobile-tab" data-mobile-tab="gaps" aria-pressed="false">
         <span class="mobile-tab-label">Пробелы</span>
         <span class="mobile-tab-count mono" data-count="gaps">—</span>
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-tab="profile" aria-pressed="false">
+        <span class="mobile-tab-label">Профиль</span>
+        <span class="mobile-tab-count mono">#01</span>
       </button>
     </nav>
   </div>
@@ -573,7 +581,7 @@
         <div class="auth-crypto-meta mono" id="auth-crypto-meta">
           <span>AES-256-GCM</span>
           <span>PBKDF2 · 310k</span>
-          <span id="auth-vault-counts">34 проекта · 23 стелс</span>
+          <span id="auth-vault-counts">34 проекта · 19 стелс</span>
         </div>
 
         <div class="auth-demo-box" id="auth-demo-box">
@@ -660,16 +668,29 @@
             <h2 id="dialog-title" class="dialog-title"></h2>
             <p id="dialog-codename-sub" class="dialog-codename-sub mono" hidden></p>
           </div>
-          <a
-            id="dialog-live-link"
-            class="btn-secondary btn-compact dialog-live-link"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            hidden
-          >
-            Открыть проект ↗
-          </a>
+          <div id="dialog-live-links" class="dialog-live-links" hidden></div>
+        </div>
+
+        <!-- PROGRESS STRIP IN INSPECTOR -->
+        <div class="inspector-progress-box" id="dialog-progress-box" data-tone="idea">
+          <div class="inspector-progress-head">
+            <span class="inspector-progress-label mono">Готовность проекта</span>
+            <span class="inspector-progress-status mono" id="dialog-progress-status">Идея</span>
+          </div>
+          <div class="inspector-progress-row">
+            <div
+              class="proj-progress-track proj-progress-track--lg"
+              id="dialog-progress-bar"
+              role="progressbar"
+              aria-label="Готовность проекта"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span class="proj-progress-fill" id="dialog-progress-fill"></span>
+            </div>
+            <span class="proj-progress-pct proj-progress-pct--lg mono" id="dialog-progress-pct">0%</span>
+          </div>
         </div>
 
         <!-- OWNER-ONLY LIVE PRIVACY TOGGLE BAR -->
@@ -873,25 +894,75 @@
                 id="edit-codename"
                 name="codename"
                 class="form-control mono"
-                placeholder="Project Zeta"
+                placeholder="Project Orion"
               >
             </label>
           </div>
 
-          <div class="form-row form-row--three">
+          <div class="form-row form-row--two">
             <label class="form-field">
-              <span class="form-label">Стадия жизни</span>
-              <select id="edit-lifecycle" name="lifecycleStatus" class="form-control">
-                <option value="идея">Идея</option>
-                <option value="разгон">Разгон</option>
-                <option value="валидация">Валидация</option>
-                <option value="концепт">Концепт</option>
-                <option value="в работе">В работе</option>
-                <option value="запущен">Запущен</option>
-                <option value="архив">Архив</option>
+              <span class="form-label">Эшелон</span>
+              <select id="edit-status" name="status" class="form-control">
+                <option value="production">В продакшне</option>
+                <option value="work">В работе / Локально</option>
+                <option value="momentum">Идея · Разгон</option>
+                <option value="idea">Сырая идея</option>
               </select>
             </label>
 
+            <label class="form-field">
+              <span class="form-label">Подстатус трекинга</span>
+              <select id="edit-lifecycle" name="lifecycleStatus" class="form-control">
+                <optgroup label="В продакшне">
+                  <option value="в проде">В проде</option>
+                  <option value="ждет редизайна">Ждёт редизайна</option>
+                  <option value="нужен код">Нужен код</option>
+                </optgroup>
+                <optgroup label="В работе / Локально">
+                  <option value="в разработке">В разработке</option>
+                  <option value="архив · доработка">Архив · доработка</option>
+                  <option value="на паузе">На паузе</option>
+                </optgroup>
+                <optgroup label="Идеи">
+                  <option value="разгон">Разгон</option>
+                  <option value="идея">Идея</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-field progress-control-field" id="edit-progress-field" data-tone="dev">
+            <div class="progress-control-head">
+              <label for="edit-progress-range" class="form-label">Готовность проекта (0–100%)</label>
+              <div class="progress-number-wrap">
+                <label for="edit-progress-number" class="sr-only">Готовность в процентах</label>
+                <input
+                  type="number"
+                  id="edit-progress-number"
+                  name="progress"
+                  class="form-control progress-number-input mono"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="0"
+                  inputmode="numeric"
+                >
+                <span class="progress-unit mono" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="edit-progress-range"
+              class="progress-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="0"
+              aria-valuetext="0%"
+            >
+          </div>
+
+          <div class="form-row form-row--two">
             <label class="form-field">
               <span class="form-label">Категория</span>
               <select id="edit-category" name="category" class="form-control">
@@ -947,7 +1018,7 @@
 
           <div class="form-row form-row--two">
             <label class="form-field">
-              <span class="form-label">Ссылка на живой проект или архив</span>
+              <span class="form-label">Основной домен / ссылка</span>
               <input
                 type="url"
                 id="edit-live-url"
@@ -970,6 +1041,19 @@
               >
             </label>
           </div>
+
+          <label class="form-field">
+            <span class="form-label">Дополнительные домены и ссылки <span class="form-opt">(по одной на строку: <code>https://…</code> или <code>Подпись | https://…</code>)</span></span>
+            <textarea
+              id="edit-live-urls"
+              name="liveUrls"
+              class="form-control form-textarea mono"
+              rows="2"
+              placeholder="Сверятель · checker.bbrfactory.com | https://checker.bbrfactory.com/"
+              aria-invalid="false"
+              data-error="edit-error"
+            ></textarea>
+          </label>
 
           <label class="form-field">
             <span class="form-label">Ключевое решение и итог</span>
@@ -1267,17 +1351,37 @@
 
         <div class="form-row form-row--two">
           <label class="form-field">
-            <span class="form-label">Стадия жизненного цикла</span>
-            <select id="idea-lifecycle-input" name="lifecycleStatus" class="form-control">
-              <option value="идея" selected>Идея (бэклог)</option>
-              <option value="разгон">Разгон (активно)</option>
-              <option value="валидация">Валидация</option>
-              <option value="концепт">Концепт</option>
-              <option value="в работе">В работе (в репо)</option>
-              <option value="запущен">Запущен (в стек)</option>
+            <span class="form-label">Эшелон</span>
+            <select id="idea-status-input" name="status" class="form-control">
+              <option value="production">В продакшне</option>
+              <option value="work">В работе / Локально</option>
+              <option value="momentum">Идея · Разгон</option>
+              <option value="idea" selected>Сырая идея</option>
             </select>
           </label>
 
+          <label class="form-field">
+            <span class="form-label">Подстатус трекинга</span>
+            <select id="idea-lifecycle-input" name="lifecycleStatus" class="form-control">
+              <optgroup label="В продакшне">
+                <option value="в проде">В проде</option>
+                <option value="ждет редизайна">Ждёт редизайна</option>
+                <option value="нужен код">Нужен код</option>
+              </optgroup>
+              <optgroup label="В работе / Локально">
+                <option value="в разработке">В разработке</option>
+                <option value="архив · доработка">Архив · доработка</option>
+                <option value="на паузе">На паузе</option>
+              </optgroup>
+              <optgroup label="Идеи">
+                <option value="разгон">Разгон</option>
+                <option value="идея" selected>Идея</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row form-row--two">
           <label class="form-field">
             <span class="form-label">Категория</span>
             <select id="idea-category-input" name="category" class="form-control">
@@ -1288,7 +1392,68 @@
               <option value="personal">Личное</option>
             </select>
           </label>
+
+          <div class="form-field progress-control-field" id="idea-progress-field" data-tone="idea">
+            <div class="progress-control-head">
+              <label for="idea-progress-range" class="form-label">Готовность</label>
+              <div class="progress-number-wrap">
+                <label for="idea-progress-number" class="sr-only">Готовность в процентах</label>
+                <input
+                  type="number"
+                  id="idea-progress-number"
+                  name="progress"
+                  class="form-control progress-number-input mono"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="10"
+                  inputmode="numeric"
+                >
+                <span class="progress-unit mono" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="idea-progress-range"
+              class="progress-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="10"
+              aria-valuetext="10%"
+            >
+          </div>
         </div>
+
+        <div class="form-row form-row--two">
+          <label class="form-field">
+            <span class="form-label">Основная ссылка <span class="form-opt">(опционально)</span></span>
+            <input
+              type="url"
+              id="idea-live-url-input"
+              name="liveUrl"
+              class="form-control"
+              placeholder="https://example.com"
+              aria-invalid="false"
+              data-error="idea-url-error"
+              autocomplete="off"
+            >
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Доп. домены <span class="form-opt">(по строке: <code>Подпись | https://…</code>)</span></span>
+            <textarea
+              id="idea-live-urls-input"
+              name="liveUrls"
+              class="form-control form-textarea mono"
+              rows="2"
+              placeholder="https://checker.bbrfactory.com/"
+              aria-invalid="false"
+              data-error="idea-url-error"
+            ></textarea>
+          </label>
+        </div>
+        <p id="idea-url-error" class="form-error" role="alert" hidden></p>
 
         <!-- Privacy Toggle in Add Modal -->
         <div class="privacy-toggle-bar privacy-toggle-bar--compact">
